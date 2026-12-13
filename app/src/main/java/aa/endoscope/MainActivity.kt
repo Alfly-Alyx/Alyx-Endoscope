@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package AA.endoscope
+package aa.endoscope
 
 import android.Manifest.permission.*
 import android.os.Bundle
@@ -31,7 +31,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import com.jiangdg.ausbc.utils.ToastUtils
 import com.jiangdg.ausbc.utils.Utils
-import AA.endoscope.databinding.ActivityMainBinding
+import aa.endoscope.databinding.ActivityMainBinding
 
 /**
  * Demos of camera usage

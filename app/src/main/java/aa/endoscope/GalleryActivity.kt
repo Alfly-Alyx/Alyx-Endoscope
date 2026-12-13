@@ -1,4 +1,4 @@
-package AA.endoscope
+package aa.endoscope
 
 import android.content.Intent
 import android.os.Bundle
@@ -12,7 +12,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
-import AA.endoscope.databinding.ActivityGalleryBinding
+import aa.endoscope.databinding.ActivityGalleryBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

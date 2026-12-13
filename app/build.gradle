@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "AA.endoscope"
+    namespace = "aa.endoscope"
     compileSdkVersion rootProject.ext.versionCompiler
     defaultConfig {
         applicationId "com.alyx.endoscope"

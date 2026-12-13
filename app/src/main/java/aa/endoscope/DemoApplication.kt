@@ -13,14 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package AA.endoscope
+package aa.endoscope
 
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatDelegate
 import com.jiangdg.ausbc.base.BaseApplication
-import AA.endoscope.utils.MMKVUtils
+import aa.endoscope.utils.MMKVUtils
 import java.util.WeakHashMap
 
 /**

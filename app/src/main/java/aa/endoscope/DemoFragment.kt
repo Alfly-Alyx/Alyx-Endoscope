@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package AA.endoscope
+package aa.endoscope
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -55,7 +55,7 @@ import com.google.android.material.color.MaterialColors
 import com.jiangdg.ausbc.MultiCameraClient
 import com.jiangdg.ausbc.base.CameraFragment
 import com.jiangdg.ausbc.callback.ICameraStateCallBack
-import AA.endoscope.databinding.FragmentDemoBinding
+import aa.endoscope.databinding.FragmentDemoBinding
 import com.jiangdg.ausbc.callback.ICaptureCallBack
 import com.jiangdg.ausbc.camera.CameraUVC
 import com.jiangdg.ausbc.camera.bean.CameraRequest
@@ -69,10 +69,10 @@ import com.jiangdg.ausbc.render.env.RotateType
 import com.jiangdg.ausbc.utils.*
 import com.jiangdg.ausbc.utils.bus.BusKey
 import com.jiangdg.ausbc.utils.bus.EventBus
-import AA.endoscope.utils.imageloader.ILoader
-import AA.endoscope.utils.imageloader.ImageLoaders
+import aa.endoscope.utils.imageloader.ILoader
+import aa.endoscope.utils.imageloader.ImageLoaders
 import com.jiangdg.ausbc.widget.*
-import AA.endoscope.utils.MMKVUtils
+import aa.endoscope.utils.MMKVUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.io.File
