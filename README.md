@@ -54,6 +54,18 @@ The native USB/UVC libraries are shipped prebuilt in `libuvc/src/main/jniLibs`, 
 
 A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, and a debug build on every push to `main` and on every pull request.
 
+## Automatic updates
+
+The app checks the latest GitHub Release of `Alfly-Alyx/Alyx-Endoscope` at startup (at most every 6 hours) and offers to download and install it when its tag is newer than the installed version. Android always asks the user to confirm the installation, and the app must be allowed to install unknown apps.
+
+To publish an update:
+
+1. Increase `versionCode` and `versionNameString` in `build.gradle`, and add a `## X.Y.Z` section to `VERSION.md` (used as release notes).
+2. Push a matching tag, without or with a `v` prefix: `git tag X.Y.Z && git push origin X.Y.Z`.
+3. The `Release` workflow builds the release APK, signs it and publishes it as a GitHub Release.
+
+Android only accepts an update signed with the same key as the installed app. The workflow therefore restores the debug keystore that signed the existing installs from the `DEBUG_KEYSTORE_BASE64` repository secret (base64 of `~/.android/debug.keystore`). It points `signingConfigs.debug` to it through the `ENDOSCOPE_DEBUG_KEYSTORE` environment variable, and fails if the APK certificate SHA-256 differs from `12:85:1E:A0:…:15:CB:9E`. Without that secret, the tagged release fails instead of publishing an APK that could not update existing installs.
+
 ## Project origin
 
 Endoscope is based on the open-source [AndroidUSBCamera](https://github.com/jiangdongguo/AndroidUSBCamera) project by [jiangdongguo](https://github.com/jiangdongguo). This application retains and adapts part of its USB/UVC camera foundation for a dedicated endoscope workflow.

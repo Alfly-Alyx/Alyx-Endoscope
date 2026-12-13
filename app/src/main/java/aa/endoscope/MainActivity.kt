@@ -32,6 +32,7 @@ import androidx.fragment.app.Fragment
 import com.jiangdg.ausbc.utils.ToastUtils
 import com.jiangdg.ausbc.utils.Utils
 import aa.endoscope.databinding.ActivityMainBinding
+import aa.endoscope.update.AppUpdater
 
 /**
  * Demos of camera usage
@@ -41,6 +42,7 @@ import aa.endoscope.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
     private var mWakeLock: PowerManager.WakeLock? = null
     private lateinit var viewBinding: ActivityMainBinding
+    private val appUpdater by lazy { AppUpdater(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(resolveAppearanceTheme(this))
@@ -50,6 +52,12 @@ class MainActivity : AppCompatActivity() {
         setContentView(viewBinding.root)
         applySystemBarInsets()
         replaceDemoFragment(DemoFragment())
+        appUpdater.checkOnStartup()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        appUpdater.onResume()
     }
 
     override fun onStart() {
