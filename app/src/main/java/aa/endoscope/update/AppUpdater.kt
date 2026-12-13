@@ -40,7 +40,7 @@ class AppUpdater(private val activity: AppCompatActivity) {
     private var pendingApk: File? = null
     private var job: Job? = null
 
-    /** Vérification automatique, au plus une fois toutes les [CHECK_INTERVAL_MS]. */
+    /** Vérification à chaque lancement, au plus une fois par heure ([CHECK_INTERVAL_MS]). */
     fun checkOnStartup() {
         val now = System.currentTimeMillis()
         if (now - prefs.getLong(KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) return
@@ -233,7 +233,7 @@ class AppUpdater(private val activity: AppCompatActivity) {
         private const val PREFS = "app_updater"
         private const val KEY_LAST_CHECK = "last_check"
         private const val KEY_SKIPPED_TAG = "skipped_tag"
-        private const val CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000
+        private const val CHECK_INTERVAL_MS = 60L * 60 * 1000
         private const val MAX_NOTES_CHARS = 1500
         private const val APK_MIME = "application/vnd.android.package-archive"
     }
