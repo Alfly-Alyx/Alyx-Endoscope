@@ -63,4 +63,20 @@
     <string name="radial_coefficient_value">k %1$.2f</string>
     <string name="radial_distortion_accessibility">Correction anti-fisheye</string>
     <string name="radial_distortion_value_accessibility">Correction anti-fisheye, coefficient %1$.2f</string>
+    <!-- Mise à jour automatique -->
+    <string name="update_available_title">Version %1$s disponible</string>
+    <string name="update_available_message">Version installée : %1$s\nNouvelle version : %2$s</string>
+    <string name="update_install">Mettre à jour</string>
+    <string name="update_later">Plus tard</string>
+    <string name="update_skip">Ignorer cette version</string>
+    <string name="update_downloading">Téléchargement…</string>
+    <string name="update_downloading_percent">Téléchargement… %1$d %%</string>
+    <string name="update_download_failed">Le téléchargement de la mise à jour a échoué. Vérifiez la connexion et réessayez au prochain démarrage.</string>
+    <string name="update_invalid_apk">Le fichier téléchargé n’est pas une version valide de cette application.</string>
+    <string name="update_not_newer">Le fichier téléchargé n’est pas plus récent que la version installée.</string>
+    <string name="update_signature_mismatch">Le fichier téléchargé n’est pas signé avec la même clé que l’application installée. Installation annulée.</string>
+    <string name="update_permission_title">Autorisation nécessaire</string>
+    <string name="update_permission_message">Pour installer la mise à jour, autorisez Endoscope à installer des applications inconnues, puis revenez dans l’application.</string>
+    <string name="update_open_settings">Ouvrir les paramètres</string>
+    <string name="update_error_title">Mise à jour impossible</string>
 </resources>
