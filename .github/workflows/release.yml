@@ -56,10 +56,13 @@ jobs:
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          mkdir -p ~/.android
           if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
-            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
-            echo "Keystore de debug restaurée depuis le secret."
+            KS="$RUNNER_TEMP/endoscope-debug.keystore"
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$KS"
+            # Utilisé par signingConfigs.debug dans app/build.gradle.
+            echo "ENDOSCOPE_DEBUG_KEYSTORE=$KS" >> "$GITHUB_ENV"
+            echo "Keystore restaurée depuis le secret :"
+            keytool -list -v -keystore "$KS" -storepass android -alias androiddebugkey | grep -E "SHA256|Owner"
           elif [ "$IS_TAG" = "true" ]; then
             echo "::error::Secret DEBUG_KEYSTORE_BASE64 absent. Sans lui, l'APK serait signé avec une clé aléatoire et ne pourrait pas mettre à jour les installations existantes."
             exit 1
@@ -73,11 +76,24 @@ jobs:
       - name: Build release APK
         run: ./gradlew :app:assembleRelease --stacktrace
 
-      - name: Show signing certificate
+      # Garde-fou : refuse de publier un APK qui ne serait pas signé par la clé
+      # des installations existantes (empreinte publique du certificat, pas un secret).
+      - name: Check signing certificate
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)apksigner
-          "$APKSIGNER" verify --print-certs "$APK" | grep -E "SHA-256|DN"
+          "$APKSIGNER" verify --print-certs "$APK" | tee signer.txt | grep -E "SHA-256|DN"
+          ACTUAL=$(sed -n 's/.*certificate SHA-256 digest: //p' signer.txt | head -n1 | tr 'A-F' 'a-f')
+          if [ "$ACTUAL" = "$EXPECTED_CERT_SHA256" ]; then
+            echo "Signature conforme à la clé historique."
+          elif [ -n "$ENDOSCOPE_DEBUG_KEYSTORE" ] || [ "$IS_TAG" = "true" ]; then
+            echo "::error::APK signé avec $ACTUAL au lieu de $EXPECTED_CERT_SHA256."
+            exit 1
+          else
+            echo "::warning::Compilation de test sans le secret : signature différente de la clé historique."
+          fi
+        env:
+          EXPECTED_CERT_SHA256: 12851ea0d45a88f3f995fab004bc7c5e3bd0dfcdf405e1837db396d83215cb9e
 
       - name: Extract release notes from VERSION.md
         if: env.IS_TAG == 'true'
