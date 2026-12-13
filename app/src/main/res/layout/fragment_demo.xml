@@ -149,7 +149,7 @@
             android:layout_marginEnd="4dp"
             android:layout_marginBottom="12dp">
 
-            <com.jiangdg.demo.RadialDistortionSlider
+            <AA.endoscope.RadialDistortionSlider
                 android:id="@+id/distortionSlider"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
