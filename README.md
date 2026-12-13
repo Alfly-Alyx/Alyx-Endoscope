@@ -1,6 +1,6 @@
 # Endoscope
 
-Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.12.0** provides a focused portrait interface for inspection work while keeping the existing internal package name, `com.alyx.endoscope`, so installed versions can be upgraded without losing user settings.
+Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.12.0** provides a focused portrait interface for inspection work while keeping the existing application ID, `com.alyx.endoscope`, so installed versions can be upgraded without losing user settings.
 
 ## Features
 
@@ -43,6 +43,16 @@ Build a release APK:
 ```
 
 Generated APK files are placed under `app/build/outputs/apk/`.
+
+Run the unit tests:
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+```
+
+The native USB/UVC libraries are shipped prebuilt in `libuvc/src/main/jniLibs`, so the NDK is not required to build or clean the project. It is only needed to regenerate them with `:libuvc:ndkBuild` (set `NDK_HOME`, `ANDROID_NDK_HOME`, or `ndk.dir` in `local.properties`).
+
+A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, and a debug build on every push to `main` and on every pull request.
 
 ## Project origin
 

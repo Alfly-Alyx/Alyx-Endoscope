@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.jiangdg.demo"
+    namespace = "aa.endoscope"
     compileSdkVersion rootProject.ext.versionCompiler
     defaultConfig {
         applicationId "com.alyx.endoscope"
@@ -62,4 +62,6 @@ dependencies {
     // For debug online
     implementation project(':libausbc')
     implementation files('../libnative/aar/libnative-3.2.9.aar')
+
+    testImplementation 'junit:junit:4.13.2'
 }
