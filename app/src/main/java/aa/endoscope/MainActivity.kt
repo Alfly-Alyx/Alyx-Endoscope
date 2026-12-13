@@ -52,7 +52,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(viewBinding.root)
         applySystemBarInsets()
         replaceDemoFragment(DemoFragment())
-        appUpdater.checkOnStartup()
+        // Uniquement au lancement, pas lors d'une recréation (changement de thème, etc.).
+        if (savedInstanceState == null) appUpdater.checkOnStartup()
     }
 
     override fun onResume() {

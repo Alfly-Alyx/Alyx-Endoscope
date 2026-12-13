@@ -56,7 +56,7 @@ A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the un
 
 ## Automatic updates
 
-The app checks the latest GitHub Release of `Alfly-Alyx/Alyx-Endoscope` at startup (at most every 6 hours) and offers to download and install it when its tag is newer than the installed version. Android always asks the user to confirm the installation, and the app must be allowed to install unknown apps.
+The app checks the latest GitHub Release of `Alfly-Alyx/Alyx-Endoscope` at startup (at most once per hour) and offers to download and install it when its tag is newer than the installed version. Android always asks the user to confirm the installation, and the app must be allowed to install unknown apps.
 
 To publish an update:
 
