@@ -1,4 +1,4 @@
-package AA.endoscope
+package aa.endoscope
 
 import android.net.Uri
 import android.os.Bundle
@@ -12,7 +12,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
-import AA.endoscope.databinding.ActivityMediaViewerBinding
+import aa.endoscope.databinding.ActivityMediaViewerBinding
 
 class MediaViewerActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMediaViewerBinding

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package AA.endoscope.utils.imageloader
+package aa.endoscope.utils.imageloader
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -36,7 +36,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.RequestOptions
 import com.bumptech.glide.request.target.Target
-import AA.endoscope.R
+import aa.endoscope.R
 import com.jiangdg.ausbc.R as AusbcR
 import java.lang.IllegalArgumentException
 

@@ -1,4 +1,4 @@
-package AA.endoscope
+package aa.endoscope
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

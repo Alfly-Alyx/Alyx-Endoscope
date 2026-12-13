@@ -1,4 +1,4 @@
-package AA.endoscope
+package aa.endoscope
 
 data class MediaRecord(
     val uri: String,

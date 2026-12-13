@@ -1,4 +1,4 @@
-package AA.endoscope
+package aa.endoscope
 
 import android.net.Uri
 import android.view.LayoutInflater
@@ -8,7 +8,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import AA.endoscope.databinding.ItemMediaBinding
+import aa.endoscope.databinding.ItemMediaBinding
 
 class MediaGalleryAdapter(
     private val onOpen: (MediaRecord) -> Unit,

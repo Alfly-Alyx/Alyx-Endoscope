@@ -1,4 +1,4 @@
-package AA.endoscope
+package aa.endoscope
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

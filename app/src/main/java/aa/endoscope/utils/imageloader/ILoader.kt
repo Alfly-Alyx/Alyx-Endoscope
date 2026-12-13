@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package AA.endoscope.utils.imageloader
+package aa.endoscope.utils.imageloader
 
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable

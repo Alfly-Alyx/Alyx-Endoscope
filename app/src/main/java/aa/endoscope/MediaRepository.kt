@@ -1,4 +1,4 @@
-package AA.endoscope
+package aa.endoscope
 
 import android.content.Context
 import android.net.Uri
