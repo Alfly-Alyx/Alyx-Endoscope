@@ -15,6 +15,9 @@ android {
         versionName rootProject.ext.versionNameString
         multiDexEnabled true
 
+        // Dépôt GitHub dont les releases servent à la mise à jour automatique.
+        buildConfigField "String", "UPDATE_REPO", '"Alfly-Alyx/Alyx-Endoscope"'
+
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a'
         }
@@ -39,6 +42,7 @@ android {
 
     buildFeatures {
         viewBinding true
+        buildConfig true
     }
 }
 
