@@ -221,14 +221,11 @@ class CameraRequest private constructor() {
      *
      * NONE: not record audio
      * SOURCE_SYS_MIC: record from system mic
-     * SOURCE_DEV_MIC: record from camera device mic(UAC)
-     * SOURCE_AUTO: record from camera device mic, if unsupported
-     *              switch to system mic.default mode.
+     * SOURCE_AUTO: same as SOURCE_SYS_MIC. default mode.
      */
     enum class AudioSource {
         NONE,
         SOURCE_SYS_MIC,
-        SOURCE_DEV_MIC,
         SOURCE_AUTO
     }
 

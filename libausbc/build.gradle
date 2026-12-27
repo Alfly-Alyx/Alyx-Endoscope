@@ -37,5 +37,5 @@ dependencies {
 //    implementation fileTree("libs")
 
     implementation project(path: ':libuvc')
-    compileOnly files('../libnative/aar/libnative-3.2.9.aar')
+    compileOnly project(':libnative')
 }

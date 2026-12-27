@@ -95,6 +95,9 @@ jobs:
         env:
           EXPECTED_CERT_SHA256: 12851ea0d45a88f3f995fab004bc7c5e3bd0dfcdf405e1837db396d83215cb9e
 
+      - name: Check 16 KB page alignment
+        run: bash .github/scripts/check-16kb.sh
+
       - name: Extract release notes from VERSION.md
         if: env.IS_TAG == 'true'
         run: |
