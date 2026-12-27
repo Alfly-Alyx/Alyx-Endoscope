@@ -65,6 +65,11 @@
     <string name="radial_distortion_value_accessibility">Correction anti-fisheye, coefficient %1$.2f</string>
     <string name="share_media">Partager</string>
     <string name="share_media_error">Ce cliché ne peut pas être partagé. Le fichier a peut-être été déplacé ou supprimé.</string>
+    <string name="delete_media">Supprimer</string>
+    <string name="delete_photo_title">Supprimer cette photo ?</string>
+    <string name="delete_video_title">Supprimer cette vidéo ?</string>
+    <string name="delete_media_message">Le fichier sera supprimé définitivement du téléphone.</string>
+    <string name="delete_media_error">Ce cliché n’a pas pu être supprimé. L’accès au dossier d’enregistrement a peut-être été retiré.</string>
     <!-- Mise à jour automatique -->
     <string name="update_available_title">Version %1$s disponible</string>
     <string name="update_available_message">Version installée : %1$s\nNouvelle version : %2$s</string>

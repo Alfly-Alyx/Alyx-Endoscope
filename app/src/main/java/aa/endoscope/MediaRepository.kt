@@ -1,10 +1,13 @@
 package aa.endoscope
 
+import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -38,6 +41,37 @@ object MediaRepository {
             if (it.uri == uri) it.copy(comment = comment.trim()) else it
         }
         write(context, records)
+    }
+
+    /**
+     * Supprime le fichier du cliché, puis son entrée dans la galerie.
+     * Renvoie false, sans toucher à la galerie, si le fichier n'a pas pu être supprimé.
+     */
+    fun delete(context: Context, record: MediaRecord): Boolean = synchronized(lock) {
+        val uri = Uri.parse(record.uri)
+        val deleted = if (uri.scheme == ContentResolver.SCHEME_FILE) {
+            deleteFile(File(requireNotNull(uri.path)))
+        } else {
+            deleteDocument(context, uri)
+        }
+        if (deleted) write(context, read(context).filterNot { it.uri == record.uri })
+        deleted
+    }
+
+    /** Vrai si le fichier est supprimé ou s'il n'existait déjà plus dans son dossier. */
+    internal fun deleteFile(file: File): Boolean =
+        file.delete() || (!file.exists() && file.parentFile?.isDirectory == true)
+
+    private fun deleteDocument(context: Context, uri: Uri): Boolean {
+        val document = DocumentFile.fromSingleUri(context, uri) ?: return false
+        if (document.delete()) return true
+        if (document.exists() || !DocumentsContract.isTreeUri(uri)) return false
+        // Un document illisible n'est tenu pour absent que si son dossier reste accessible :
+        // sinon l'autorisation a été retirée ou le support de stockage est débranché.
+        val folder = DocumentsContract.buildDocumentUriUsingTree(
+            uri, DocumentsContract.getTreeDocumentId(uri)
+        )
+        return DocumentFile.fromSingleUri(context, folder)?.exists() == true
     }
 
     fun find(context: Context, uri: String): MediaRecord? = synchronized(lock) {

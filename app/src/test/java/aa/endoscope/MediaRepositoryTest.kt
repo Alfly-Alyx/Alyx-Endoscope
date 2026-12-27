@@ -1,10 +1,33 @@
 package aa.endoscope
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 
 class MediaRepositoryTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @Test
+    fun deleteFileRemovesOnlyTheRequestedFile() {
+        val target = folder.newFile("Endoscope_a.jpg")
+        val other = folder.newFile("Endoscope_b.jpg")
+        assertTrue(MediaRepository.deleteFile(target))
+        assertFalse(target.exists())
+        assertTrue(other.exists())
+    }
+
+    @Test
+    fun missingFileCountsAsDeletedOnlyIfItsFolderIsReachable() {
+        assertTrue(MediaRepository.deleteFile(File(folder.root, "absent.jpg")))
+        assertFalse(MediaRepository.deleteFile(File(folder.root, "dossier_absent/absent.jpg")))
+    }
+
     @Test
     fun fileNameDateRoundTripsThroughCaptureName() {
         val timestamp = 1_787_000_123_456L
