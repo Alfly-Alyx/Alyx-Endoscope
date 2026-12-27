@@ -7,4 +7,10 @@
         android:title="@string/share_media"
         app:iconTint="@android:color/white"
         app:showAsAction="always" />
+    <item
+        android:id="@+id/deleteAction"
+        android:icon="@drawable/ic_delete_alyx"
+        android:title="@string/delete_media"
+        app:iconTint="@android:color/white"
+        app:showAsAction="always" />
 </menu>

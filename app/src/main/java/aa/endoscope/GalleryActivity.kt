@@ -19,9 +19,12 @@ import kotlinx.coroutines.withContext
 
 class GalleryActivity : AppCompatActivity() {
     private lateinit var binding: ActivityGalleryBinding
-    private val adapter = MediaGalleryAdapter(::openMedia, ::showCommentDialog) {
-        MediaSharing.share(this, it)
-    }
+    private val adapter = MediaGalleryAdapter(
+        onOpen = ::openMedia,
+        onComment = ::showCommentDialog,
+        onShare = { MediaSharing.share(this, it) },
+        onDelete = { MediaDeletion.confirm(this, it, ::refreshMedia) }
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(MainActivity.resolveAppearanceTheme(this))

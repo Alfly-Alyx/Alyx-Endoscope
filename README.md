@@ -14,6 +14,7 @@ Endoscope is an Android application for USB endoscopes and other UVC-compatible 
 - Yellow comments, date, and time embedded directly into photos and videos.
 - A dedicated Endoscope gallery with editable comments.
 - Sharing of photos and videos through the Android share menu.
+- Deletion of photos and videos from the gallery, with confirmation.
 - A user-selectable destination folder for captured media.
 - Persistent user preferences across application restarts and upgrades.
 - Automatic maximum screen brightness while the application is open, followed by restoration of the previous brightness.
