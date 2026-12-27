@@ -35,8 +35,22 @@ class MediaViewerActivity : AppCompatActivity() {
             insets
         }
         binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.shareAction) {
+                MediaSharing.share(this, record)
+                true
+            } else {
+                false
+            }
+        }
         binding.commentBtn.setOnClickListener { showCommentDialog() }
         showMedia()
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        // onStop libère la vidéo : la recharger au retour d'une autre application.
+        if (::binding.isInitialized && record.isVideo) showMedia()
     }
 
     override fun onStop() {

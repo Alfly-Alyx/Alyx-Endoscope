@@ -1,6 +1,6 @@
 # Endoscope
 
-Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.12.0** provides a focused portrait interface for inspection work while keeping the existing application ID, `com.alyx.endoscope`, so installed versions can be upgraded without losing user settings.
+Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.13.0** provides a focused portrait interface for inspection work while keeping the existing application ID, `com.alyx.endoscope`, so installed versions can be upgraded without losing user settings.
 
 ## Features
 
@@ -13,6 +13,7 @@ Endoscope is an Android application for USB endoscopes and other UVC-compatible 
 - Two selectable interfaces: **Atelier** and **Workshop**.
 - Yellow comments, date, and time embedded directly into photos and videos.
 - A dedicated Endoscope gallery with editable comments.
+- Sharing of photos and videos through the Android share menu.
 - A user-selectable destination folder for captured media.
 - Persistent user preferences across application restarts and upgrades.
 - Automatic maximum screen brightness while the application is open, followed by restoration of the previous brightness.

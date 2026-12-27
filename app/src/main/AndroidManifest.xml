@@ -18,7 +18,7 @@
         android:name="aa.endoscope.DemoApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="${appLabel}"
         android:pageSizeCompat="enabled"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.ClinkCameraDemo"
@@ -55,6 +55,17 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/update_file_paths" />
+        </provider>
+
+        <!-- Partage des clichés avec les autres applications -->
+        <provider
+            android:name="aa.endoscope.MediaFileProvider"
+            android:authorities="${applicationId}.media"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/media_file_paths" />
         </provider>
     </application>
 

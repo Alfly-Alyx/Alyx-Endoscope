@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Captures enregistrées sans dossier de destination choisi. -->
+    <external-path name="camera" path="DCIM/Camera/" />
+</paths>

@@ -63,6 +63,8 @@
     <string name="radial_coefficient_value">k %1$.2f</string>
     <string name="radial_distortion_accessibility">Correction anti-fisheye</string>
     <string name="radial_distortion_value_accessibility">Correction anti-fisheye, coefficient %1$.2f</string>
+    <string name="share_media">Partager</string>
+    <string name="share_media_error">Ce cliché ne peut pas être partagé. Le fichier a peut-être été déplacé ou supprimé.</string>
     <!-- Mise à jour automatique -->
     <string name="update_available_title">Version %1$s disponible</string>
     <string name="update_available_message">Version installée : %1$s\nNouvelle version : %2$s</string>

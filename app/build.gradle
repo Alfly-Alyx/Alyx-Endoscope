@@ -14,6 +14,7 @@ android {
         versionCode rootProject.ext.versionCode
         versionName rootProject.ext.versionNameString
         multiDexEnabled true
+        manifestPlaceholders = [appLabel: '@string/app_name']
 
         // Dépôt GitHub dont les releases servent à la mise à jour automatique.
         buildConfigField "String", "UPDATE_REPO", '"Alfly-Alyx/Alyx-Endoscope"'
@@ -37,6 +38,14 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // APK d'essai de la CI (-PapkEssai) : s'installe à côté de l'application,
+            // sans la remplacer. Les autres compilations ne changent pas.
+            if (project.hasProperty('apkEssai')) {
+                applicationIdSuffix '.essai'
+                manifestPlaceholders = [appLabel: 'Endoscope essai']
+            }
+        }
         release {
             // Version 0.9 distribuable hors Play Store avec la clé locale de développement.
             signingConfig signingConfigs.debug
