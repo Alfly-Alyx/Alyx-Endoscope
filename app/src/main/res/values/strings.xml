@@ -69,6 +69,11 @@
     <string name="radial_distortion_value_accessibility">Fisheye correction, coefficient %1$.2f</string>
     <string name="share_media">Share</string>
     <string name="share_media_error">This capture cannot be shared. The file may have been moved or deleted.</string>
+    <string name="delete_media">Delete</string>
+    <string name="delete_photo_title">Delete this photo?</string>
+    <string name="delete_video_title">Delete this video?</string>
+    <string name="delete_media_message">The file will be permanently deleted from the phone.</string>
+    <string name="delete_media_error">This capture could not be deleted. Access to the save folder may have been removed.</string>
     <!-- Mise à jour automatique -->
     <string name="update_available_title">Version %1$s available</string>
     <string name="update_available_message">Installed version: %1$s\nNew version: %2$s</string>

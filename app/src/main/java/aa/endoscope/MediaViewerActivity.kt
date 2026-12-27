@@ -36,11 +36,16 @@ class MediaViewerActivity : AppCompatActivity() {
         }
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.setOnMenuItemClickListener { item ->
-            if (item.itemId == R.id.shareAction) {
-                MediaSharing.share(this, record)
-                true
-            } else {
-                false
+            when (item.itemId) {
+                R.id.shareAction -> {
+                    MediaSharing.share(this, record)
+                    true
+                }
+                R.id.deleteAction -> {
+                    MediaDeletion.confirm(this, record, ::finish)
+                    true
+                }
+                else -> false
             }
         }
         binding.commentBtn.setOnClickListener { showCommentDialog() }
