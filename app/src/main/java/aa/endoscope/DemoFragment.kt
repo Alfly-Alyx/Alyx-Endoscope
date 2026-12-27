@@ -107,7 +107,10 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
             requireContext().getSharedPreferences(STORAGE_PREFS, 0)
                 .edit().putString(KEY_MEDIA_FOLDER, uri.toString()).apply()
             val folderName = DocumentFile.fromTreeUri(requireContext(), uri)?.name ?: uri.lastPathSegment
-            ToastUtils.show(getString(R.string.media_folder_selected, folderName ?: "Dossier sélectionné"))
+            ToastUtils.show(
+                folderName?.let { getString(R.string.media_folder_selected, it) }
+                    ?: getString(R.string.media_folder_selected_unnamed)
+            )
         } catch (e: Exception) {
             Logger.e(TAG, "Unable to persist media folder", e)
             ToastUtils.show(R.string.media_folder_error)
@@ -1078,7 +1081,10 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                     )
                 )
                 launch(Dispatchers.Main) {
-                    ToastUtils.show(getString(R.string.media_saved, tree.name ?: "le dossier sélectionné"))
+                    ToastUtils.show(
+                        tree.name?.let { getString(R.string.media_saved, it) }
+                            ?: getString(R.string.media_saved_unnamed)
+                    )
                 }
             } catch (e: Exception) {
                 Logger.e(TAG, "Unable to export captured media", e)

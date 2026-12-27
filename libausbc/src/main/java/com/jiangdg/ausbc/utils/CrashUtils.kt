@@ -20,6 +20,7 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Looper
+import com.jiangdg.ausbc.R
 import java.io.File
 import java.io.FileWriter
 import java.io.IOException
@@ -75,7 +76,7 @@ object CrashUtils : Thread.UncaughtExceptionHandler {
         saveErrorInfo(ex).apply {
             Thread {
                 Looper.prepare()
-                ToastUtils.show("L’application s’est arrêtée. Rapport enregistré dans ${this?.path}")
+                mApplication?.let { ToastUtils.show(it.getString(R.string.app_crashed, this?.path.toString())) }
                 Looper.loop()
             }.start()
             uploadErrorInfo(this)
