@@ -17,6 +17,7 @@ Endoscope is an Android application for USB endoscopes and other UVC-compatible 
 - A user-selectable destination folder for captured media.
 - Persistent user preferences across application restarts and upgrades.
 - Automatic maximum screen brightness while the application is open, followed by restoration of the previous brightness.
+- French and English interface, following the system language (English for any other language), or the per-app language on Android 13 and later.
 - Light and dark system theme support.
 - Portrait orientation lock.
 - Support for `armeabi-v7a` and `arm64-v8a` devices.
