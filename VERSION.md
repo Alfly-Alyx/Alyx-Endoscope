@@ -1,5 +1,13 @@
 # Versions
 
+## 0.13.0
+
+- Ajout d’un bouton « Partager » sur chaque cliché de la galerie et sur le cliché ouvert, pour les photos et les vidéos, avec le menu de partage d’Android.
+- Aucune position GPS n’est enregistrée dans les clichés par l’application. La date, l’heure et le commentaire incrustés restent visibles sur le fichier partagé.
+- Une vidéo ouverte est relancée au retour d’une autre application.
+- Mise à jour depuis l’application : à partir de cette version, Endoscope vérifie au démarrage, au plus une fois par heure, si une nouvelle version est publiée sur GitHub, puis propose de l’installer.
+- À savoir : le partage n’a pas encore été essayé sur un téléphone ; la compilation et les tests automatiques ont réussi.
+
 ## 0.12.0
 
 - Nom visible simplifié en « Endoscope » sur le bureau Android et dans l’application.
