@@ -24,6 +24,9 @@ find_library(
         log-lib
         log)
 
+# LAME : inclut <stdlib.h> et <string.h> (pas de config.h généré ici).
+target_compile_definitions(nativelib PRIVATE STDC_HEADERS=1)
+
 target_link_libraries(
         nativelib
         ${log-lib})
