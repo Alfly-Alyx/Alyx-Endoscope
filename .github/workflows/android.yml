@@ -33,7 +33,7 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest --stacktrace
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: ./gradlew :app:assembleDebug -PapkEssai --stacktrace
 
       - name: Upload test reports
         if: failure()
