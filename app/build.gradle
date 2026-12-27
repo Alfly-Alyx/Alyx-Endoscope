@@ -59,7 +59,9 @@ android {
         // Sans clé d'importation, le bundle est produit non signé.
         play {
             dimension "store"
-            signingConfig signingConfigs.findByName("playUpload")
+            if (signingConfigs.findByName("playUpload")) {
+                signingConfig signingConfigs.playUpload
+            }
         }
     }
     buildTypes {
