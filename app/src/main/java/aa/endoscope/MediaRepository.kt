@@ -82,12 +82,25 @@ object MediaRepository {
         read(context).sortedByDescending(MediaRecord::capturedAt)
     }
 
+    /** Dossier d'enregistrement choisi par l'utilisateur, ou null. */
+    fun selectedFolder(context: Context): Uri? =
+        context.getSharedPreferences(STORAGE_PREFS, 0).getString(KEY_MEDIA_FOLDER, null)?.let(Uri::parse)
+
+    fun selectFolder(context: Context, folder: Uri) {
+        context.getSharedPreferences(STORAGE_PREFS, 0)
+            .edit().putString(KEY_MEDIA_FOLDER, folder.toString()).commit()
+    }
+
+    /** Ajoute les clichés dont l'URI est absente de la galerie, sans modifier les autres. */
+    fun addMissing(context: Context, records: List<MediaRecord>) = synchronized(lock) {
+        val current = read(context)
+        val known = current.mapTo(HashSet()) { it.uri }
+        write(context, current + records.filter { it.uri !in known })
+    }
+
     /** Imports current Endoscope captures and older Alyx captures into the app gallery. */
     fun importSelectedFolder(context: Context) = synchronized(lock) {
-        val folderUri = context.getSharedPreferences(STORAGE_PREFS, 0)
-            .getString(KEY_MEDIA_FOLDER, null)
-            ?.let(Uri::parse)
-            ?: return@synchronized
+        val folderUri = selectedFolder(context) ?: return@synchronized
         val tree = DocumentFile.fromTreeUri(context, folderUri) ?: return@synchronized
         val records = read(context).associateBy { it.uri }.toMutableMap()
         tree.listFiles().forEach { file ->

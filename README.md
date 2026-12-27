@@ -88,7 +88,11 @@ Build the bundle, written to `app/build/outputs/bundle/playRelease/`:
 
 Google Play does not accept the debug keystore. The bundle is signed when these environment variables are set, and left unsigned otherwise: `ENDOSCOPE_PLAY_KEYSTORE` (path), `ENDOSCOPE_PLAY_STORE_PASSWORD`, `ENDOSCOPE_PLAY_KEY_ALIAS`, `ENDOSCOPE_PLAY_KEY_PASSWORD`.
 
-The two variants are signed with different keys, so Android cannot replace one with the other: uninstall the first one before installing the second. Every bundle sent to Google Play needs a higher `versionCode`.
+The two variants are signed with different keys, so Android cannot replace one with the other: uninstall the first one before installing the second.
+
+Settings survive this: the app keeps a copy of the settings and gallery comments in the chosen save folder (`Endoscope_settings.json`). After reinstalling, choose the same folder to restore them. The copy is written when the app goes to the background, so the version being removed must include this feature, must have been opened once, and must have a save folder selected.
+
+Every bundle sent to Google Play needs a higher `versionCode`.
 
 The store listing texts and images are in `fastlane/metadata/android/`. The privacy policy is in [PRIVACY.md](PRIVACY.md) and is also shown in the app (gallery menu) in the `play` variant.
 

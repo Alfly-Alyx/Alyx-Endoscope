@@ -73,4 +73,8 @@
     <string name="delete_video_title">Supprimer cette vidéo ?</string>
     <string name="delete_media_message">Le fichier sera supprimé définitivement du téléphone.</string>
     <string name="delete_media_error">Ce cliché n’a pas pu être supprimé. L’accès au dossier d’enregistrement a peut-être été retiré.</string>
+    <string name="settings_restored">Vos réglages précédents ont été repris.</string>
+    <string name="media_folder_suggestion">Endoscope y enregistre vos photos, vos vidéos et une copie de vos réglages.\n\nSi vous avez déjà utilisé Endoscope, choisissez le même dossier pour retrouver vos réglages.</string>
+    <string name="media_folder_suggestion_choose">Choisir</string>
+    <string name="media_folder_suggestion_later">Plus tard</string>
 </resources>

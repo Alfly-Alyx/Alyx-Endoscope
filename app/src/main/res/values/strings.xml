@@ -74,4 +74,8 @@
     <string name="delete_video_title">Delete this video?</string>
     <string name="delete_media_message">The file will be permanently deleted from the phone.</string>
     <string name="delete_media_error">This capture could not be deleted. Access to the save folder may have been removed.</string>
+    <string name="settings_restored">Your previous settings have been restored.</string>
+    <string name="media_folder_suggestion">Endoscope saves your photos, your videos and a copy of your settings in it.\n\nIf you have used Endoscope before, choose the same folder to get your settings back.</string>
+    <string name="media_folder_suggestion_choose">Choose</string>
+    <string name="media_folder_suggestion_later">Later</string>
 </resources>

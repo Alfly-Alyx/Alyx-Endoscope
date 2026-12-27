@@ -117,4 +117,6 @@ dependencies {
     implementation files('../libnative/aar/libnative-3.2.9.aar')
 
     testImplementation 'junit:junit:4.13.2'
+    // Les classes org.json d'Android sont vides dans les tests locaux.
+    testImplementation 'org.json:json:20240303'
 }
