@@ -74,20 +74,8 @@
     <string name="delete_video_title">Delete this video?</string>
     <string name="delete_media_message">The file will be permanently deleted from the phone.</string>
     <string name="delete_media_error">This capture could not be deleted. Access to the save folder may have been removed.</string>
-    <!-- Mise à jour automatique -->
-    <string name="update_available_title">Version %1$s available</string>
-    <string name="update_available_message">Installed version: %1$s\nNew version: %2$s</string>
-    <string name="update_install">Update</string>
-    <string name="update_later">Later</string>
-    <string name="update_skip">Skip this version</string>
-    <string name="update_downloading">Downloading…</string>
-    <string name="update_downloading_percent">Downloading… %1$d%%</string>
-    <string name="update_download_failed">The update could not be downloaded. Check your connection and try again the next time you open the app.</string>
-    <string name="update_invalid_apk">The downloaded file is not a valid version of this app.</string>
-    <string name="update_not_newer">The downloaded file is not newer than the installed version.</string>
-    <string name="update_signature_mismatch">The downloaded file is not signed with the same key as the installed app. Installation cancelled.</string>
-    <string name="update_permission_title">Permission required</string>
-    <string name="update_permission_message">To install the update, allow Endoscope to install unknown apps, then come back to the app.</string>
-    <string name="update_open_settings">Open settings</string>
-    <string name="update_error_title">Update failed</string>
+    <string name="settings_restored">Your previous settings have been restored.</string>
+    <string name="media_folder_suggestion">Endoscope saves your photos, your videos and a copy of your settings in it.\n\nIf you have used Endoscope before, choose the same folder to get your settings back.</string>
+    <string name="media_folder_suggestion_choose">Choose</string>
+    <string name="media_folder_suggestion_later">Later</string>
 </resources>

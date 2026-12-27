@@ -1,5 +1,13 @@
 # Versions
 
+## 0.14.0
+
+- Interface en anglais, en plus du français, selon la langue du téléphone.
+- Suppression des photos et des vidéos depuis la galerie, après confirmation.
+- Copie des réglages et des commentaires de la galerie dans le dossier d’enregistrement. Après une réinstallation, choisir le même dossier permet de les retrouver.
+- Au premier lancement sans dossier d’enregistrement, l’application propose d’en choisir un.
+- Préparation d’un changement de clé de signature : installer cette version avant les suivantes, car la mise à jour intégrée à la 0.13.0 refuserait la nouvelle clé.
+
 ## 0.13.0
 
 - Ajout d’un bouton « Partager » sur chaque cliché de la galerie et sur le cliché ouvert, pour les photos et les vidéos, avec le menu de partage d’Android.
