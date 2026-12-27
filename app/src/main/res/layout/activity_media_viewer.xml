@@ -14,6 +14,7 @@
         android:background="?attr/colorPrimaryVariant"
         app:navigationIcon="@drawable/ic_arrow_back_alyx"
         app:navigationIconTint="@android:color/white"
+        app:menu="@menu/menu_media_viewer"
         app:title="@string/media_viewer"
         app:titleTextColor="@android:color/white"
         app:layout_constraintEnd_toEndOf="parent"

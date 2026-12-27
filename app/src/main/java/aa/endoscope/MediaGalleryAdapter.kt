@@ -12,7 +12,8 @@ import aa.endoscope.databinding.ItemMediaBinding
 
 class MediaGalleryAdapter(
     private val onOpen: (MediaRecord) -> Unit,
-    private val onComment: (MediaRecord) -> Unit
+    private val onComment: (MediaRecord) -> Unit,
+    private val onShare: (MediaRecord) -> Unit
 ) : ListAdapter<MediaRecord, MediaGalleryAdapter.MediaViewHolder>(DIFF) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MediaViewHolder {
@@ -44,6 +45,7 @@ class MediaGalleryAdapter(
             videoBadgeIv.visibility = if (record.isVideo) View.VISIBLE else View.GONE
             root.setOnClickListener { onOpen(record) }
             commentBtn.setOnClickListener { onComment(record) }
+            shareBtn.setOnClickListener { onShare(record) }
         }
     }
 
