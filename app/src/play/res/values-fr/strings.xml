@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Même contenu que PRIVACY.md : modifier les deux ensemble. -->
+<resources>
+    <string name="privacy_policy_title">Politique de confidentialité</string>
+    <string name="privacy_policy_text">Endoscope, publiée par Alfly-Alyx, ne collecte et ne partage aucune donnée. Cette version n’a ni accès à Internet, ni publicité, ni outil de mesure d’audience.\n\nAppareil photo : sert à afficher et à enregistrer l’image de l’endoscope USB branché. Android exige cette autorisation pour les caméras USB. Aucun son n’est enregistré.\n\nPhotos et vidéos : enregistrées sur votre appareil, dans le dossier que vous choisissez. Elles contiennent la date, l’heure et votre commentaire, mais aucune position. Elles ne quittent l’appareil que si vous les partagez.\n\nRéglages, commentaires et journaux d’erreur : conservés sur votre appareil. Si la sauvegarde Android est activée, Android peut les inclure dans la sauvegarde de votre compte Google.\n\nSuppression : supprimez les photos et vidéos dans la galerie. Désinstaller l’application efface ses réglages, mais pas les photos et vidéos enregistrées dans votre dossier.\n\nQuestions : github.com/Alfly-Alyx/Alyx-Endoscope/issues</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Même contenu que PRIVACY.md : modifier les deux ensemble. -->
+<resources>
+    <string name="privacy_policy_title">Privacy policy</string>
+    <string name="privacy_policy_text">Endoscope, published by Alfly-Alyx, does not collect or share any data. This version has no Internet access, no ads and no analytics.\n\nCamera: used to show and record the image from the connected USB endoscope. Android requires this permission for USB cameras. No sound is recorded.\n\nPhotos and videos: saved on your device, in the folder you choose. They contain the date, the time and your comment, but no location. They leave the device only if you share them.\n\nSettings, comments and error logs: kept on your device. If Android backup is turned on, Android may include them in your Google account backup.\n\nDeletion: delete photos and videos in the gallery. Uninstalling the app removes its settings, but not the photos and videos saved in your folder.\n\nQuestions: github.com/Alfly-Alyx/Alyx-Endoscope/issues</string>
+</resources>

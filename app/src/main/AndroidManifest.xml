@@ -3,16 +3,14 @@
 
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.CAMERA"/>
-    <!-- Mise à jour automatique depuis les GitHub Releases -->
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <!-- Il est préférable d'utiliser Scoped Storage plutôt que d'accéder librement aux fichiers externes -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
     <!-- Utilisation des nouvelles API de stockage (Scoped Storage) à partir d'Android 10 -->
 
-    <uses-feature android:name="android.hardware.camera"/>
-    <uses-feature android:name="android.hardware.camera.autofocus"/>
+    <!-- Seule la caméra USB est utilisée : ne pas exclure les appareils sans caméra intégrée. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
 
     <application
         android:name="aa.endoscope.DemoApplication"
@@ -45,17 +43,6 @@
             android:name="aa.endoscope.MediaViewerActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
-
-        <!-- Partage de l'APK téléchargé avec l'installateur Android -->
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.updates"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/update_file_paths" />
-        </provider>
 
         <!-- Partage des clichés avec les autres applications -->
         <provider

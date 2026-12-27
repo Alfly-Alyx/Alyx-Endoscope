@@ -36,30 +36,30 @@ The project requires Android Studio, JDK 17, and Android SDK 36.
 Build a debug APK on Windows:
 
 ```powershell
-.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:assembleGithubDebug
 ```
 
 Build a release APK:
 
 ```powershell
-.\gradlew.bat :app:assembleRelease
+.\gradlew.bat :app:assembleGithubRelease
 ```
 
-Generated APK files are placed under `app/build/outputs/apk/`.
+Generated APK files are placed under `app/build/outputs/apk/github/`.
 
 Run the unit tests:
 
 ```powershell
-.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:testGithubDebugUnitTest
 ```
 
 The native USB/UVC libraries are shipped prebuilt in `libuvc/src/main/jniLibs`, so the NDK is not required to build or clean the project. It is only needed to regenerate them with `:libuvc:ndkBuild` (set `NDK_HOME`, `ANDROID_NDK_HOME`, or `ndk.dir` in `local.properties`).
 
-A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, and a debug build on every push to `main` and on every pull request.
+A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, a debug build, and the Google Play bundle build on every push to `main` and on every pull request.
 
 ## Automatic updates
 
-The app checks the latest GitHub Release of `Alfly-Alyx/Alyx-Endoscope` at startup (at most once per hour) and offers to download and install it when its tag is newer than the installed version. Android always asks the user to confirm the installation, and the app must be allowed to install unknown apps.
+This applies to the GitHub variant only. The app checks the latest GitHub Release of `Alfly-Alyx/Alyx-Endoscope` at startup (at most once per hour) and offers to download and install it when its tag is newer than the installed version. Android always asks the user to confirm the installation, and the app must be allowed to install unknown apps.
 
 To publish an update:
 
@@ -68,6 +68,29 @@ To publish an update:
 3. The `Release` workflow builds the release APK, signs it and publishes it as a GitHub Release.
 
 Android only accepts an update signed with the same key as the installed app. The workflow therefore restores the debug keystore that signed the existing installs from the `DEBUG_KEYSTORE_BASE64` repository secret (base64 of `~/.android/debug.keystore`). It points `signingConfigs.debug` to it through the `ENDOSCOPE_DEBUG_KEYSTORE` environment variable, and fails if the APK certificate SHA-256 differs from `12:85:1E:A0:…:15:CB:9E`. Without that secret, the tagged release fails instead of publishing an APK that could not update existing installs.
+
+## Google Play variant
+
+The app has two build variants with the same application ID:
+
+| | `github` | `play` |
+|---|---|---|
+| Output | APK, GitHub Releases | App Bundle (`.aab`), Google Play |
+| Updates | From GitHub Releases | From the Play Store only |
+| Internet and app-install permissions | Yes | No |
+| Signature | Debug keystore | Upload key, then Play App Signing |
+
+Build the bundle, written to `app/build/outputs/bundle/playRelease/`:
+
+```powershell
+.\gradlew.bat :app:bundlePlayRelease
+```
+
+Google Play does not accept the debug keystore. The bundle is signed when these environment variables are set, and left unsigned otherwise: `ENDOSCOPE_PLAY_KEYSTORE` (path), `ENDOSCOPE_PLAY_STORE_PASSWORD`, `ENDOSCOPE_PLAY_KEY_ALIAS`, `ENDOSCOPE_PLAY_KEY_PASSWORD`.
+
+The two variants are signed with different keys, so Android cannot replace one with the other: uninstall the first one before installing the second. Every bundle sent to Google Play needs a higher `versionCode`.
+
+The store listing texts and images are in `fastlane/metadata/android/`. The privacy policy is in [PRIVACY.md](PRIVACY.md) and is also shown in the app (gallery menu) in the `play` variant.
 
 ## Project origin
 
