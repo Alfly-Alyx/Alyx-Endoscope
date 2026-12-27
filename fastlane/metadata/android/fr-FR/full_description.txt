@@ -1,0 +1,24 @@
+Endoscope affiche en direct l’image d’un endoscope USB ou d’une autre caméra compatible UVC, et l’enregistre en photo ou en vidéo.
+
+MATÉRIEL NÉCESSAIRE
+• Un endoscope ou une caméra USB compatible UVC.
+• Un téléphone ou une tablette avec prise en charge USB OTG, sous Android 9 ou plus récent.
+L’application n’utilise pas l’appareil photo intégré au téléphone et ne prend pas en charge les endoscopes Wi-Fi.
+
+FONCTIONS
+• Aperçu en direct.
+• Photos et vidéos, sans enregistrement du son.
+• Déclenchement avec le bouton de l’endoscope, sur les modèles compatibles.
+• Formats 16:9, 3:2, 4:3 et 1:1.
+• Correction réglable de l’effet fisheye, appliquée à l’aperçu, aux photos et aux vidéos.
+• Date, heure et commentaire incrustés dans les images.
+• Choix du dossier d’enregistrement.
+• Galerie intégrée : commentaires, partage et suppression.
+• Deux interfaces au choix, Atelier et Workshop, avec thème clair ou sombre.
+
+CONFIDENTIALITÉ
+Aucun compte, aucune publicité, aucun accès à Internet. Vos photos et vidéos restent sur votre appareil, sauf si vous les partagez.
+
+Endoscope est un outil d’inspection technique. Ce n’est pas un dispositif médical.
+
+Code source : github.com/Alfly-Alyx/Alyx-Endoscope (licence Apache 2.0), basé sur AndroidUSBCamera de jiangdongguo.

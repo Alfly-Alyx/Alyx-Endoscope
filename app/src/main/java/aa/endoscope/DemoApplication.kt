@@ -59,7 +59,9 @@ class DemoApplication: BaseApplication() {
             }
 
             override fun onActivityStarted(activity: Activity) = Unit
-            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivityStopped(activity: Activity) {
+                SettingsBackup.saveInBackground(activity)
+            }
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
         })
     }

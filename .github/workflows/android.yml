@@ -30,10 +30,10 @@ jobs:
         run: env -u ANDROID_NDK_HOME -u NDK_HOME ./gradlew clean --no-daemon --stacktrace
 
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest --stacktrace
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug -PapkEssai --stacktrace
+        run: ./gradlew :app:assembleGithubDebug -PapkEssai --stacktrace
 
       - name: Upload test reports
         if: failure()
@@ -50,5 +50,32 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: endoscope-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/github/debug/*.apk
+          retention-days: 14
+
+      # Variante Google Play : bundle non signé, à signer avec la clé d'importation.
+      - name: Build Google Play bundle
+        run: ./gradlew :app:bundlePlayRelease --stacktrace
+
+      # Google Play interdit la mise à jour hors du Play Store, et la fiche déclare
+      # qu'aucune donnée n'est collectée : ces autorisations ne doivent pas revenir.
+      - name: Check Google Play permissions
+        run: |
+          MANIFEST=$(find app/build/intermediates/merged_manifest/playRelease -name AndroidManifest.xml | head -n1)
+          test -n "$MANIFEST" || { echo "::error::Manifeste fusionné introuvable."; exit 1; }
+          grep -oE 'uses-permission android:name="[^"]*"|(minSdk|targetSdk)Version="[0-9]*"|versionCode="[0-9]*"' "$MANIFEST" || true
+          grep -A1 'uses-permission' "$MANIFEST"
+          if grep -E 'permission\.(INTERNET|REQUEST_INSTALL_PACKAGES)' "$MANIFEST"; then
+            echo "::error::Autorisation interdite dans la variante Google Play."
+            exit 1
+          fi
+
+      - name: Check 16 KB page alignment (Google Play bundle)
+        run: bash .github/scripts/check-16kb.sh app/build/outputs/bundle/playRelease/*.aab
+
+      - name: Upload Google Play bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: endoscope-play-bundle-unsigned
+          path: app/build/outputs/bundle/playRelease/*.aab
           retention-days: 14

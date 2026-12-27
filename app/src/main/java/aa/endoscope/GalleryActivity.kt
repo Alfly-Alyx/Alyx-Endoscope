@@ -38,6 +38,7 @@ class GalleryActivity : AppCompatActivity() {
             insets
         }
         binding.toolbar.setNavigationOnClickListener { finish() }
+        PrivacyPolicy.addTo(binding.toolbar)
         binding.mediaList.layoutManager = GridLayoutManager(this, 2)
         binding.mediaList.adapter = adapter
     }

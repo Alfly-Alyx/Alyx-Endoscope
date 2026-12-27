@@ -16,9 +16,6 @@ android {
         multiDexEnabled true
         manifestPlaceholders = [appLabel: '@string/app_name']
 
-        // Dépôt GitHub dont les releases servent à la mise à jour automatique.
-        buildConfigField "String", "UPDATE_REPO", '"Alfly-Alyx/Alyx-Endoscope"'
-
         ndk {
             abiFilters 'armeabi-v7a', 'arm64-v8a'
         }
@@ -36,6 +33,36 @@ android {
                 keyPassword "android"
             }
         }
+        // Clé d'importation Google Play, désignée par des variables d'environnement
+        // (jamais dans le dépôt). Google Play refuse la clé de debug.
+        if (System.getenv("ENDOSCOPE_PLAY_KEYSTORE")) {
+            playUpload {
+                storeFile file(System.getenv("ENDOSCOPE_PLAY_KEYSTORE"))
+                storePassword System.getenv("ENDOSCOPE_PLAY_STORE_PASSWORD")
+                keyAlias System.getenv("ENDOSCOPE_PLAY_KEY_ALIAS")
+                keyPassword System.getenv("ENDOSCOPE_PLAY_KEY_PASSWORD")
+            }
+        }
+    }
+    flavorDimensions = ["store"]
+    productFlavors {
+        // APK publié sur GitHub, avec mise à jour automatique depuis les releases.
+        github {
+            dimension "store"
+            isDefault true
+            // Distribuable hors Play Store avec la clé locale de développement.
+            signingConfig signingConfigs.debug
+            // Dépôt GitHub dont les releases servent à la mise à jour automatique.
+            buildConfigField "String", "UPDATE_REPO", '"Alfly-Alyx/Alyx-Endoscope"'
+        }
+        // App Bundle pour Google Play : ni mise à jour hors Play, ni accès à Internet.
+        // Sans clé d'importation, le bundle est produit non signé.
+        play {
+            dimension "store"
+            if (signingConfigs.findByName("playUpload")) {
+                signingConfig signingConfigs.playUpload
+            }
+        }
     }
     buildTypes {
         debug {
@@ -47,8 +74,7 @@ android {
             }
         }
         release {
-            // Version 0.9 distribuable hors Play Store avec la clé locale de développement.
-            signingConfig signingConfigs.debug
+            // La signature dépend de la variante (productFlavors ci-dessus).
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -90,4 +116,6 @@ dependencies {
     implementation project(':libnative')
 
     testImplementation 'junit:junit:4.13.2'
+    // Les classes org.json d'Android sont vides dans les tests locaux.
+    testImplementation 'org.json:json:20240303'
 }

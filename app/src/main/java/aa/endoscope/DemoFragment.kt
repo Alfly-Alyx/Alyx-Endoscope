@@ -73,8 +73,10 @@ import aa.endoscope.utils.imageloader.ILoader
 import aa.endoscope.utils.imageloader.ImageLoaders
 import com.jiangdg.ausbc.widget.*
 import aa.endoscope.utils.MMKVUtils
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.*
 import kotlin.math.roundToInt
@@ -104,17 +106,52 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
                 uri,
                 FLAG_GRANT_READ_URI_PERMISSION or FLAG_GRANT_WRITE_URI_PERMISSION
             )
-            requireContext().getSharedPreferences(STORAGE_PREFS, 0)
-                .edit().putString(KEY_MEDIA_FOLDER, uri.toString()).apply()
-            val folderName = DocumentFile.fromTreeUri(requireContext(), uri)?.name ?: uri.lastPathSegment
-            ToastUtils.show(
-                folderName?.let { getString(R.string.media_folder_selected, it) }
-                    ?: getString(R.string.media_folder_selected_unnamed)
-            )
         } catch (e: Exception) {
             Logger.e(TAG, "Unable to persist media folder", e)
             ToastUtils.show(R.string.media_folder_error)
+            return@registerForActivityResult
         }
+        adoptMediaFolder(uri)
+    }
+
+    private fun adoptMediaFolder(uri: Uri) {
+        val appContext = requireContext().applicationContext
+        lifecycleScope.launch {
+            try {
+                val (restored, folderName) = withContext(Dispatchers.IO) {
+                    SettingsBackup.adoptFolder(appContext, uri) to
+                        (DocumentFile.fromTreeUri(appContext, uri)?.name ?: uri.lastPathSegment)
+                }
+                if (restored) {
+                    ToastUtils.show(R.string.settings_restored)
+                    // Relit tous les réglages repris, apparence comprise.
+                    activity?.recreate()
+                } else {
+                    ToastUtils.show(
+                        folderName?.let { getString(R.string.media_folder_selected, it) }
+                            ?: getString(R.string.media_folder_selected_unnamed)
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.e(TAG, "Unable to use media folder", e)
+                ToastUtils.show(R.string.media_folder_error)
+            }
+        }
+    }
+
+    /** Une seule fois, tant qu'aucun dossier n'est choisi : c'est lui qui conserve les réglages. */
+    private fun suggestMediaFolder() {
+        val storage = requireContext().getSharedPreferences(STORAGE_PREFS, 0)
+        if (selectedMediaFolderUri() != null || storage.getBoolean(KEY_FOLDER_SUGGESTED, false)) return
+        storage.edit().putBoolean(KEY_FOLDER_SUGGESTED, true).apply()
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.choose_media_folder)
+            .setMessage(R.string.media_folder_suggestion)
+            .setPositiveButton(R.string.media_folder_suggestion_choose) { _, _ -> folderPicker.launch(null) }
+            .setNegativeButton(R.string.media_folder_suggestion_later, null)
+            .show()
     }
 
     private val mCameraModeTabMap = mapOf(
@@ -198,6 +235,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         mViewBinding.atelierCommentBtn.setOnClickListener(this)
         mViewBinding.captureBtn.setOnViewClickListener(this)
         switchLayoutClick()
+        suggestMediaFolder()
     }
 
     /** Place la commande exactement au-dessus du TextureView, y compris en mode letterbox. */
@@ -1017,11 +1055,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         return imageFormats().firstOrNull { it.id == selectedId } ?: imageFormats().first()
     }
 
-    private fun selectedMediaFolderUri(): Uri? {
-        val value = requireContext().getSharedPreferences(STORAGE_PREFS, 0)
-            .getString(KEY_MEDIA_FOLDER, null)
-        return value?.let(Uri::parse)
-    }
+    private fun selectedMediaFolderUri(): Uri? = MediaRepository.selectedFolder(requireContext())
 
     private fun createTemporaryMediaPath(
         extension: String,
@@ -1420,7 +1454,7 @@ class DemoFragment : CameraFragment(), View.OnClickListener, CaptureMediaView.On
         private const val KEY_FILTER = "filter"
         private const val KEY_ANIMATION = "animation"
         private const val STORAGE_PREFS = "media_storage"
-        private const val KEY_MEDIA_FOLDER = "media_folder_uri"
+        private const val KEY_FOLDER_SUGGESTED = "folder_suggested"
         private const val USER_SETTINGS_PREFS = "user_settings"
         private const val KEY_CAPTURE_MODE = "capture_mode"
         private const val KEY_RADIAL_COEFFICIENT = "radial_coefficient"

@@ -71,16 +71,16 @@ jobs:
           fi
 
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: ./gradlew :app:testGithubDebugUnitTest --stacktrace
 
       - name: Build release APK
-        run: ./gradlew :app:assembleRelease --stacktrace
+        run: ./gradlew :app:assembleGithubRelease --stacktrace
 
       # Garde-fou : refuse de publier un APK qui ne serait pas signé par la clé
       # des installations existantes (empreinte publique du certificat, pas un secret).
       - name: Check signing certificate
         run: |
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+          APK=$(ls app/build/outputs/apk/github/release/*.apk | head -n1)
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)apksigner
           "$APKSIGNER" verify --print-certs "$APK" | tee signer.txt | grep -E "SHA-256|DN"
           ACTUAL=$(sed -n 's/.*certificate SHA-256 digest: //p' signer.txt | head -n1 | tr 'A-F' 'a-f')
@@ -116,7 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+          APK=$(ls app/build/outputs/apk/github/release/*.apk | head -n1)
           cp "$APK" "Endoscope-$VERSION.apk"
           gh release create "$GITHUB_REF_NAME" "Endoscope-$VERSION.apk" \
             --title "Endoscope $VERSION" \
@@ -127,5 +127,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: endoscope-release-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/github/release/*.apk
           retention-days: 7

@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.Signature
+import android.content.pm.SigningInfo
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -158,9 +160,11 @@ class AppUpdater(private val activity: AppCompatActivity) {
         // Android refuserait de toute façon un APK signé par une autre clé ;
         // ce contrôle donne simplement un message clair. Si le certificat de l'archive
         // n'est pas lisible sur cette version d'Android, on laisse l'installateur trancher.
-        val remoteCerts = certificateDigests(archive)
-        val localCerts = certificateDigests(installed)
-        if (remoteCerts.isNotEmpty() && localCerts.isNotEmpty() && remoteCerts != localCerts) {
+        // Après une rotation de clé, l'historique signé de l'APK contient l'ancienne clé :
+        // il suffit donc que la clé actuelle de l'application installée y figure.
+        val remoteCerts = digests(archive.signingInfo?.let(::certificateHistory))
+        val localCerts = digests(installed.signingInfo?.apkContentsSigners)
+        if (remoteCerts.isNotEmpty() && localCerts.isNotEmpty() && !remoteCerts.containsAll(localCerts)) {
             return activity.getString(R.string.update_signature_mismatch)
         }
         return null
@@ -215,16 +219,14 @@ class AppUpdater(private val activity: AppCompatActivity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
         else @Suppress("DEPRECATION") info.versionCode.toLong()
 
-    private fun certificateDigests(info: PackageInfo): Set<String> {
-        val signingInfo = info.signingInfo ?: return emptySet()
-        val signatures = if (signingInfo.hasMultipleSigners()) {
-            signingInfo.apkContentsSigners
-        } else {
-            signingInfo.signingCertificateHistory
-        } ?: return emptySet()
+    /** Clé actuelle et clés précédentes attestées par une rotation. */
+    private fun certificateHistory(info: SigningInfo): Array<Signature>? =
+        if (info.hasMultipleSigners()) info.apkContentsSigners else info.signingCertificateHistory
+
+    private fun digests(signatures: Array<Signature>?): Set<String> {
         val sha256 = MessageDigest.getInstance("SHA-256")
-        return signatures.map { sig ->
-            sha256.digest(sig.toByteArray()).joinToString("") { "%02x".format(it) }
+        return signatures.orEmpty().map { signature ->
+            sha256.digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
         }.toSet()
     }
 
