@@ -81,7 +81,7 @@ jobs:
         run: ./gradlew :app:assembleGithubRelease :app:assembleStoreRelease --stacktrace
 
       # Garde-fou : refuse de publier un APK qui ne serait pas signé par la clé de
-      # l'application (début et fin de l'empreinte publique du certificat, pas un secret).
+      # l'application (empreinte publique du certificat, pas un secret).
       - name: Check signing certificate
         run: |
           if [ -z "$ENDOSCOPE_KEYSTORE" ]; then
@@ -93,11 +93,13 @@ jobs:
             "$APKSIGNER" verify --print-certs "$APK" > signer.txt
             ACTUAL=$(sed -n 's/.*certificate SHA-256 digest: //p' signer.txt | head -n1 | tr 'A-F' 'a-f')
             echo "$APK : $ACTUAL"
-            case "$ACTUAL" in
-              c73fd6b0*7ea7b9) ;;
-              *) echo "::error::$APK n'est pas signé avec la clé de l'application."; exit 1 ;;
-            esac
+            if [ "$ACTUAL" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "::error::$APK n'est pas signé avec la clé de l'application."
+              exit 1
+            fi
           done
+        env:
+          EXPECTED_CERT_SHA256: c73fd6b00af1400f8c880ec60e385890aaabce5dc079de98b4ddeb1c447ea7b9
 
       - name: Check 16 KB page alignment
         run: bash .github/scripts/check-16kb.sh
