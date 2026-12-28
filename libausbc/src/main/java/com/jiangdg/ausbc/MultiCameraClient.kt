@@ -13,7 +13,6 @@ import com.jiangdg.ausbc.encode.AACEncodeProcessor
 import com.jiangdg.ausbc.encode.AbstractProcessor
 import com.jiangdg.ausbc.encode.H264EncodeProcessor
 import com.jiangdg.ausbc.encode.audio.AudioStrategySystem
-import com.jiangdg.ausbc.encode.audio.AudioStrategyUAC
 import com.jiangdg.ausbc.encode.audio.IAudioStrategy
 import com.jiangdg.ausbc.encode.bean.RawData
 import com.jiangdg.ausbc.encode.muxer.Mp4Muxer
@@ -428,28 +427,7 @@ class MultiCameraClient(ctx: Context, callback: IDeviceConnectCallBack?) {
 
         protected open fun getAudioStrategy(): IAudioStrategy? {
             return when(mCameraRequest?.audioSource) {
-                CameraRequest.AudioSource.SOURCE_AUTO -> {
-                    if (isMicSupported(device) && mCtrlBlock!=null) {
-                        if (Utils.debugCamera) {
-                            Logger.i(TAG, "Audio record by using device internal mic")
-                        }
-                        AudioStrategyUAC(mCtrlBlock!!)
-                    } else {
-                        if (Utils.debugCamera) {
-                            Logger.i(TAG, "Audio record by using system mic")
-                        }
-                        AudioStrategySystem()
-                    }
-                }
-                CameraRequest.AudioSource.SOURCE_DEV_MIC -> {
-                    if (isMicSupported(device) && mCtrlBlock!=null) {
-                        if (Utils.debugCamera) {
-                            Logger.i(TAG, "Audio record by using device internal mic")
-                        }
-                        return AudioStrategyUAC(mCtrlBlock!!)
-                    }
-                    return null
-                }
+                CameraRequest.AudioSource.SOURCE_AUTO,
                 CameraRequest.AudioSource.SOURCE_SYS_MIC -> {
                     if (Utils.debugCamera) {
                         Logger.i(TAG, "Audio record by using system mic")

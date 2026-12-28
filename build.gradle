@@ -27,6 +27,8 @@ ext {
     versionCompiler = 36
     versionTarget = 36
     minSdkVersion = 28
+    // NDK r28 et suivants : bibliothèques natives alignées sur 16 Ko par défaut.
+    versionNdk = '28.2.13676358'
     versionCode = 134
     versionNameString = '0.14.0'
     javaSourceCompatibility = JavaVersion.VERSION_1_8

@@ -53,7 +53,7 @@ Run the unit tests:
 .\gradlew.bat :app:testGithubDebugUnitTest
 ```
 
-The native USB/UVC libraries are shipped prebuilt in `libuvc/src/main/jniLibs`, so the NDK is not required to build or clean the project. It is only needed to regenerate them with `:libuvc:ndkBuild` (set `NDK_HOME`, `ANDROID_NDK_HOME`, or `ndk.dir` in `local.properties`).
+The native libraries are compiled from source by Gradle with the NDK version set in `build.gradle` (`versionNdk`) and CMake 3.22.1. If they are missing, Gradle downloads them when the Android SDK licenses are accepted. NDK r28 or later is required: it aligns libraries on 16 KB memory pages, which `.github/scripts/check-16kb.sh` checks on every CI build.
 
 A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, a debug build, and the Google Play bundle build on every push to `main` and on every pull request.
 

@@ -5,6 +5,7 @@ plugins {
 
 android {
     compileSdkVersion 34
+    ndkVersion rootProject.ext.versionNdk
 
     defaultConfig {
         minSdkVersion 24
@@ -15,9 +16,11 @@ android {
         externalNativeBuild {
             cmake {
                 cppFlags ""
+                // Optimisé aussi en debug, comme l'AAR précompilé qu'il remplace.
+                arguments '-DCMAKE_BUILD_TYPE=Release'
             }
             ndk{
-                abiFilters 'armeabi-v7a','arm64-v8a', "x86", "x86_64"
+                abiFilters 'armeabi-v7a', 'arm64-v8a'
             }
         }
     }

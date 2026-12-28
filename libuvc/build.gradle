@@ -2,15 +2,29 @@ plugins {
 	id 'com.android.library'
 }
 
-import org.apache.tools.ant.taskdefs.condition.Os
-
 android {
 	compileSdk = rootProject.ext.versionCompiler
+	ndkVersion = rootProject.ext.versionNdk
 
 	defaultConfig {
 		minSdk = rootProject.ext.minSdkVersion
 		targetSdk = rootProject.ext.versionTarget
 		namespace = "com.jiangdg.uvccamera"
+		ndk {
+			abiFilters 'armeabi-v7a', 'arm64-v8a'
+		}
+		externalNativeBuild {
+			ndkBuild {
+				// Optimisé aussi en debug : le décodage MJPEG se fait en temps réel.
+				arguments 'APP_OPTIM=release'
+			}
+		}
+	}
+
+	externalNativeBuild {
+		ndkBuild {
+			path 'src/main/jni/Android.mk'
+		}
 	}
 
 	compileOptions {
@@ -31,58 +45,6 @@ android {
 		disable 'MissingTranslation'
 	}
 }
-
-// Les bibliothèques natives sont fournies précompilées dans src/main/jniLibs.
-// Les tâches ndkBuild/ndkClean ne servent qu'à les régénérer manuellement et
-// ne doivent pas bloquer la configuration ni `gradlew clean` quand le NDK est absent.
-def findNdkDir() {
-	def candidates = [System.getenv("NDK_HOME"), System.getenv("ANDROID_NDK_HOME")]
-	def localProperties = project.rootProject.file('local.properties')
-	if (localProperties.exists()) {
-		Properties properties = new Properties()
-		localProperties.withInputStream { properties.load(it) }
-		candidates << properties.getProperty("ndk.dir")
-	}
-	return candidates.find { it && new File(it).isDirectory() }
-}
-
-def ndkBuildCommand() {
-	def ndkDir = findNdkDir()
-	if (!ndkDir) return null
-	return Os.isFamily(Os.FAMILY_WINDOWS) ? "$ndkDir/ndk-build.cmd" : "$ndkDir/ndk-build"
-}
-
-def requireNdkBuildCommand() {
-	def command = ndkBuildCommand()
-	if (!command) {
-		throw new GradleException("NDK introuvable : définir NDK_HOME, ANDROID_NDK_HOME ou ndk.dir dans local.properties.")
-	}
-	return command
-}
-
-tasks.register('ndkBuild', Exec) {
-	group = "build"
-	description = "Compile JNI source via NDK (manual, requires the NDK)"
-	workingDir file('src/main')
-	doFirst {
-		commandLine requireNdkBuildCommand(), '-j8', '-C', file('src/main').absolutePath
-	}
-}
-
-tasks.register('ndkClean', Exec) {
-	group = "clean"
-	description = "Clean JNI intermediate outputs (skipped when the NDK is not configured)"
-	onlyIf {
-		def available = ndkBuildCommand() != null
-		if (!available) logger.lifecycle("ndkClean ignoré : NDK non configuré.")
-		return available
-	}
-	doFirst {
-		commandLine ndkBuildCommand(), 'clean', '-C', file('src/main').absolutePath
-	}
-}
-
-tasks.named('clean') { dependsOn 'ndkClean' }
 
 dependencies {
 	implementation fileTree(dir: new File(buildDir, 'libs'), include: '*.jar')

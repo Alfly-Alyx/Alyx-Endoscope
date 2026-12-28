@@ -42,6 +42,10 @@ jobs:
           name: test-reports
           path: app/build/reports/tests/
 
+      # Pages mémoire de 16 Ko : exigé par Google Play et par certains téléphones.
+      - name: Check 16 KB page alignment
+        run: bash .github/scripts/check-16kb.sh
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -65,6 +69,9 @@ jobs:
             echo "::error::Autorisation interdite dans la variante Google Play."
             exit 1
           fi
+
+      - name: Check 16 KB page alignment (Google Play bundle)
+        run: bash .github/scripts/check-16kb.sh app/build/outputs/bundle/playRelease/*.aab
 
       - name: Upload Google Play bundle
         uses: actions/upload-artifact@v4
