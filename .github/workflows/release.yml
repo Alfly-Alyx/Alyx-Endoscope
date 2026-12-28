@@ -7,6 +7,9 @@ name: Release
 # DEBUG_KEYSTORE_BASE64) et le publie en GitHub Release. L'application installée
 # détecte cette release au démarrage et propose la mise à jour.
 #
+# L'APK des boutiques (Endoscope-store-X.Y.Z.apk, pour Orion Store) est ajouté à la même
+# release si ses secrets STORE_* existent. Sinon, seul l'APK GitHub est publié.
+#
 # Sur une pull request qui modifie ce fichier, le workflow compile seulement l'APK
 # release (sans le publier) pour vérifier que la chaîne fonctionne.
 
@@ -70,8 +73,21 @@ jobs:
             echo "::warning::Secret DEBUG_KEYSTORE_BASE64 absent : compilation de test avec une clé temporaire."
           fi
 
+      - name: Restore store keystore
+        env:
+          STORE_KEYSTORE_BASE64: ${{ secrets.STORE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$STORE_KEYSTORE_BASE64" ]; then
+            KS="$RUNNER_TEMP/endoscope-store.keystore"
+            printf '%s' "$STORE_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$KS"
+            # Utilisé par signingConfigs.storeKey dans app/build.gradle.
+            echo "ENDOSCOPE_STORE_KEYSTORE=$KS" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secret STORE_KEYSTORE_BASE64 absent : l'APK des boutiques ne sera pas publié."
+          fi
+
       - name: Unit tests
-        run: ./gradlew :app:testGithubDebugUnitTest --stacktrace
+        run: ./gradlew :app:testGithubDebugUnitTest :app:testStoreDebugUnitTest --stacktrace
 
       - name: Build release APK
         run: ./gradlew :app:assembleGithubRelease --stacktrace
@@ -94,6 +110,19 @@ jobs:
           fi
         env:
           EXPECTED_CERT_SHA256: 12851ea0d45a88f3f995fab004bc7c5e3bd0dfcdf405e1837db396d83215cb9e
+
+      - name: Build store APK
+        env:
+          ENDOSCOPE_STORE_PASSWORD: ${{ secrets.STORE_KEYSTORE_PASSWORD }}
+          ENDOSCOPE_STORE_KEY_ALIAS: ${{ secrets.STORE_KEY_ALIAS }}
+          ENDOSCOPE_STORE_KEY_PASSWORD: ${{ secrets.STORE_KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleStoreRelease --stacktrace
+          if [ -n "$ENDOSCOPE_STORE_KEYSTORE" ]; then
+            APK=$(ls app/build/outputs/apk/store/release/*.apk | head -n1)
+            APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)apksigner
+            "$APKSIGNER" verify --print-certs "$APK"
+          fi
 
       - name: Check 16 KB page alignment
         run: bash .github/scripts/check-16kb.sh
@@ -121,6 +150,13 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "Endoscope-$VERSION.apk" \
             --title "Endoscope $VERSION" \
             --notes-file release-notes.md
+          # Ajouté en second, avec un nom classé après l'autre : jusqu'à la 0.14.0, la mise
+          # à jour intégrée prend le premier APK de la release.
+          if [ -n "$ENDOSCOPE_STORE_KEYSTORE" ]; then
+            APK=$(ls app/build/outputs/apk/store/release/*.apk | head -n1)
+            cp "$APK" "Endoscope-store-$VERSION.apk"
+            gh release upload "$GITHUB_REF_NAME" "Endoscope-store-$VERSION.apk"
+          fi
 
       - name: Upload release APK (test build)
         if: env.IS_TAG != 'true'

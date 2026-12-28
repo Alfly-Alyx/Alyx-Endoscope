@@ -12,9 +12,10 @@ import java.util.concurrent.Executors
 /**
  * Copie des réglages dans le dossier d'enregistrement choisi par l'utilisateur.
  *
- * Les versions GitHub et Google Play n'ont pas la même signature : passer de l'une à l'autre
- * oblige à désinstaller, ce qui efface les données internes. Ce fichier, lui, reste dans le
- * dossier ; il est relu quand le même dossier est choisi après la réinstallation.
+ * La version GitHub et celle des boutiques sont deux applications distinctes, qui ne partagent
+ * pas leurs données internes ; désinstaller efface aussi ces données. Ce fichier, lui, reste
+ * dans le dossier ; il est relu quand le même dossier est choisi dans l'autre version ou après
+ * une réinstallation.
  */
 object SettingsBackup {
     private const val TAG = "SettingsBackup"

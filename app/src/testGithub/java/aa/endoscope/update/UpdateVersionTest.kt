@@ -39,4 +39,13 @@ class UpdateVersionTest {
         )
         assertNull(UpdateVersion.pickApk(listOf("source.zip")))
     }
+
+    @Test
+    fun ignoresStoreApk() {
+        assertEquals(
+            "Endoscope-0.15.0.apk",
+            UpdateVersion.pickApk(listOf("Endoscope-store-0.15.0.apk", "Endoscope-0.15.0.apk"))
+        )
+        assertNull(UpdateVersion.pickApk(listOf("Endoscope-store-0.15.0.apk")))
+    }
 }

@@ -7,7 +7,6 @@ android {
     namespace = "aa.endoscope"
     compileSdkVersion rootProject.ext.versionCompiler
     defaultConfig {
-        applicationId "com.alyx.endoscope"
         minSdkVersion rootProject.ext.minSdkVersion  // Utilisation de la variable
         targetSdkVersion rootProject.ext.versionTarget  // Utilisation de la variable
         compileSdkVersion rootProject.ext.versionCompiler  // Utilisation de la variable
@@ -33,34 +32,38 @@ android {
                 keyPassword "android"
             }
         }
-        // Clé d'importation Google Play, désignée par des variables d'environnement
-        // (jamais dans le dépôt). Google Play refuse la clé de debug.
-        if (System.getenv("ENDOSCOPE_PLAY_KEYSTORE")) {
-            playUpload {
-                storeFile file(System.getenv("ENDOSCOPE_PLAY_KEYSTORE"))
-                storePassword System.getenv("ENDOSCOPE_PLAY_STORE_PASSWORD")
-                keyAlias System.getenv("ENDOSCOPE_PLAY_KEY_ALIAS")
-                keyPassword System.getenv("ENDOSCOPE_PLAY_KEY_PASSWORD")
+        // Clé de la variante boutiques, désignée par des variables d'environnement (jamais
+        // dans le dépôt) : clé de l'application pour l'APK, clé d'importation pour le bundle
+        // Google Play.
+        if (System.getenv("ENDOSCOPE_STORE_KEYSTORE")) {
+            storeKey {
+                storeFile file(System.getenv("ENDOSCOPE_STORE_KEYSTORE"))
+                storePassword System.getenv("ENDOSCOPE_STORE_PASSWORD")
+                keyAlias System.getenv("ENDOSCOPE_STORE_KEY_ALIAS")
+                keyPassword System.getenv("ENDOSCOPE_STORE_KEY_PASSWORD")
             }
         }
     }
-    flavorDimensions = ["store"]
+    flavorDimensions = ["distribution"]
     productFlavors {
         // APK publié sur GitHub, avec mise à jour automatique depuis les releases.
         github {
-            dimension "store"
+            dimension "distribution"
             isDefault true
+            // Identifiant des versions déjà installées : le changer couperait leur mise à jour.
+            applicationId "com.alyx.endoscope"
             // Distribuable hors Play Store avec la clé locale de développement.
             signingConfig signingConfigs.debug
             // Dépôt GitHub dont les releases servent à la mise à jour automatique.
             buildConfigField "String", "UPDATE_REPO", '"Alfly-Alyx/Alyx-Endoscope"'
         }
-        // App Bundle pour Google Play : ni mise à jour hors Play, ni accès à Internet.
-        // Sans clé d'importation, le bundle est produit non signé.
-        play {
-            dimension "store"
-            if (signingConfigs.findByName("playUpload")) {
-                signingConfig signingConfigs.playUpload
+        // Version unique pour Google Play, F-Droid et Orion Store : ni mise à jour intégrée,
+        // ni accès à Internet. Sans clé, l'APK et le bundle sont produits non signés.
+        store {
+            dimension "distribution"
+            applicationId "io.github.alfly_alyx.endoscope"
+            if (signingConfigs.findByName("storeKey")) {
+                signingConfig signingConfigs.storeKey
             }
         }
     }
@@ -78,6 +81,11 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+
+    dependenciesInfo {
+        // Bloc chiffré, lisible par Google seulement : F-Droid le refuse dans un APK.
+        includeInApk = false
     }
 
     compileOptions {

@@ -1,6 +1,6 @@
 # Endoscope
 
-Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.14.0** provides a focused portrait interface for inspection work while keeping the existing application ID, `com.alyx.endoscope`, so installed versions can be upgraded without losing user settings.
+Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.14.0** provides a focused portrait interface for inspection work.
 
 ## Features
 
@@ -55,7 +55,7 @@ Run the unit tests:
 
 The native libraries are compiled from source by Gradle with the NDK version set in `build.gradle` (`versionNdk`) and CMake 3.22.1. If they are missing, Gradle downloads them when the Android SDK licenses are accepted. NDK r28 or later is required: it aligns libraries on 16 KB memory pages, which `.github/scripts/check-16kb.sh` checks on every CI build.
 
-A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, a debug build, and the Google Play bundle build on every push to `main` and on every pull request.
+A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, a debug build, and the store bundle and APK builds on every push to `main` and on every pull request.
 
 ## Automatic updates
 
@@ -69,32 +69,33 @@ To publish an update:
 
 Android only accepts an update signed with the same key as the installed app. The workflow therefore restores the debug keystore that signed the existing installs from the `DEBUG_KEYSTORE_BASE64` repository secret (base64 of `~/.android/debug.keystore`). It points `signingConfigs.debug` to it through the `ENDOSCOPE_DEBUG_KEYSTORE` environment variable, and fails if the APK certificate SHA-256 differs from `12:85:1E:A0:…:15:CB:9E`. Without that secret, the tagged release fails instead of publishing an APK that could not update existing installs.
 
-## Google Play variant
+## Store variant
 
-The app has two build variants with the same application ID:
+The app has two build variants. The `store` variant is a single app for Google Play, F-Droid and Orion Store.
 
-| | `github` | `play` |
+| | `github` | `store` |
 |---|---|---|
-| Output | APK, GitHub Releases | App Bundle (`.aab`), Google Play |
-| Updates | From GitHub Releases | From the Play Store only |
+| Application ID | `com.alyx.endoscope` | `io.github.alfly_alyx.endoscope` |
+| Output | APK, GitHub Releases | App Bundle for Google Play, APK for Orion Store; F-Droid builds from source |
+| Updates | From GitHub Releases, in the app | From the store only |
 | Internet and app-install permissions | Yes | No |
-| Signature | Debug keystore | Upload key, then Play App Signing |
+| Signature | Debug keystore | Store key; upload key for the Google Play bundle |
 
-Build the bundle, written to `app/build/outputs/bundle/playRelease/`:
+Build the bundle and the APK, written to `app/build/outputs/bundle/storeRelease/` and `app/build/outputs/apk/store/release/`:
 
 ```powershell
-.\gradlew.bat :app:bundlePlayRelease
+.\gradlew.bat :app:bundleStoreRelease :app:assembleStoreRelease
 ```
 
-Google Play does not accept the debug keystore. The bundle is signed when these environment variables are set, and left unsigned otherwise: `ENDOSCOPE_PLAY_KEYSTORE` (path), `ENDOSCOPE_PLAY_STORE_PASSWORD`, `ENDOSCOPE_PLAY_KEY_ALIAS`, `ENDOSCOPE_PLAY_KEY_PASSWORD`.
+They are signed when these environment variables are set, and left unsigned otherwise: `ENDOSCOPE_STORE_KEYSTORE` (path), `ENDOSCOPE_STORE_PASSWORD`, `ENDOSCOPE_STORE_KEY_ALIAS`, `ENDOSCOPE_STORE_KEY_PASSWORD`. Google Play does not accept the debug keystore.
 
-The two variants are signed with different keys, so Android cannot replace one with the other: uninstall the first one before installing the second.
+The `Release` workflow adds `Endoscope-store-X.Y.Z.apk` to the GitHub Release when the repository secrets `STORE_KEYSTORE_BASE64`, `STORE_KEYSTORE_PASSWORD`, `STORE_KEY_ALIAS` and `STORE_KEY_PASSWORD` exist. Orion Store reads the latest GitHub Release, which then holds two APKs: set the release asset keyword to `store` in the Orion entry.
 
-Settings survive this: the app keeps a copy of the settings and gallery comments in the chosen save folder (`Endoscope_settings.json`). After reinstalling, choose the same folder to restore them. The copy is written when the app goes to the background, so the version being removed must include this feature, must have been opened once, and must have a save folder selected.
+The two variants are separate apps for Android: they can be installed side by side, and one never updates the other. To carry settings and gallery comments over, choose the same save folder in both: the app keeps a copy there (`Endoscope_settings.json`) and restores it the first time a folder is chosen.
 
 Every bundle sent to Google Play needs a higher `versionCode`.
 
-The store listing texts and images are in `fastlane/metadata/android/`. The privacy policy is in [PRIVACY.md](PRIVACY.md) and is also shown in the app (gallery menu) in the `play` variant.
+The store listing texts and images are in `fastlane/metadata/android/`. The privacy policy is in [PRIVACY.md](PRIVACY.md) and is also shown in the app (gallery menu) in the `store` variant.
 
 ## Project origin
 
