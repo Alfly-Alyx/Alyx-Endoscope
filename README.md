@@ -67,19 +67,19 @@ To publish an update:
 2. Push a matching tag, without or with a `v` prefix: `git tag X.Y.Z && git push origin X.Y.Z`.
 3. The `Release` workflow builds the release APK, signs it and publishes it as a GitHub Release.
 
-Android only accepts an update signed with the same key as the installed app. The workflow therefore restores the debug keystore that signed the existing installs from the `DEBUG_KEYSTORE_BASE64` repository secret (base64 of `~/.android/debug.keystore`). It points `signingConfigs.debug` to it through the `ENDOSCOPE_DEBUG_KEYSTORE` environment variable, and fails if the APK certificate SHA-256 differs from `12:85:1E:A0:…:15:CB:9E`. Without that secret, the tagged release fails instead of publishing an APK that could not update existing installs.
+Android only accepts an update signed with the same key as the installed app. The workflow restores the app key from the repository secrets `APP_KEYSTORE_BASE64`, `APP_KEYSTORE_PASSWORD`, `APP_KEY_ALIAS` and `APP_KEY_PASSWORD`, and checks the certificate of both APKs. Without these secrets, a tagged release fails instead of publishing an APK that could not update existing installs.
+
+Up to version 0.14.0, the application ID was `com.alyx.endoscope`. Android treats the new ID as a different app, so those versions cannot update to it: install the new version manually, choose the same save folder to restore settings and gallery comments, then uninstall the old one.
 
 ## Store variant
 
-The app has two build variants. The `store` variant is a single app for Google Play, F-Droid and Orion Store.
+The app has two build variants with the same application ID, `io.github.alfly_alyx.endoscope`. The `store` variant is a single app for Google Play, F-Droid and Orion Store.
 
 | | `github` | `store` |
 |---|---|---|
-| Application ID | `com.alyx.endoscope` | `io.github.alfly_alyx.endoscope` |
 | Output | APK, GitHub Releases | App Bundle for Google Play, APK for Orion Store; F-Droid builds from source |
 | Updates | From GitHub Releases, in the app | From the store only |
 | Internet and app-install permissions | Yes | No |
-| Signature | Debug keystore | Store key; upload key for the Google Play bundle |
 
 Build the bundle and the APK, written to `app/build/outputs/bundle/storeRelease/` and `app/build/outputs/apk/store/release/`:
 
@@ -87,11 +87,11 @@ Build the bundle and the APK, written to `app/build/outputs/bundle/storeRelease/
 .\gradlew.bat :app:bundleStoreRelease :app:assembleStoreRelease
 ```
 
-They are signed when these environment variables are set, and left unsigned otherwise: `ENDOSCOPE_STORE_KEYSTORE` (path), `ENDOSCOPE_STORE_PASSWORD`, `ENDOSCOPE_STORE_KEY_ALIAS`, `ENDOSCOPE_STORE_KEY_PASSWORD`. Google Play does not accept the debug keystore.
+Release builds are signed with the key set in these environment variables: `ENDOSCOPE_KEYSTORE` (path), `ENDOSCOPE_KEYSTORE_PASSWORD`, `ENDOSCOPE_KEY_ALIAS`, `ENDOSCOPE_KEY_PASSWORD`. Use the app key for APKs and the upload key for the Google Play bundle. Without them, `store` is left unsigned and `github` uses the local debug key.
 
-The `Release` workflow adds `Endoscope-store-X.Y.Z.apk` to the GitHub Release when the repository secrets `STORE_KEYSTORE_BASE64`, `STORE_KEYSTORE_PASSWORD`, `STORE_KEY_ALIAS` and `STORE_KEY_PASSWORD` exist. Orion Store reads the latest GitHub Release, which then holds two APKs: set the release asset keyword to `store` in the Orion entry.
+Each GitHub Release holds both APKs. For Orion Store, set the release asset keyword to `store` so that it picks `Endoscope-store-X.Y.Z.apk`.
 
-The two variants are separate apps for Android: they can be installed side by side, and one never updates the other. To carry settings and gallery comments over, choose the same save folder in both: the app keeps a copy there (`Endoscope_settings.json`) and restores it the first time a folder is chosen.
+Only one variant can be installed at a time. One can replace the other when both are signed with the app key, which for Google Play requires giving that key to Play App Signing. F-Droid signs with its own key by default: switching to or from its version requires uninstalling first. Settings survive this: the app keeps a copy of the settings and gallery comments in the chosen save folder (`Endoscope_settings.json`) and restores it when the same folder is chosen after reinstalling.
 
 Every bundle sent to Google Play needs a higher `versionCode`.
 

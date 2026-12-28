@@ -12,10 +12,10 @@ import java.util.concurrent.Executors
 /**
  * Copie des réglages dans le dossier d'enregistrement choisi par l'utilisateur.
  *
- * La version GitHub et celle des boutiques sont deux applications distinctes, qui ne partagent
- * pas leurs données internes ; désinstaller efface aussi ces données. Ce fichier, lui, reste
- * dans le dossier ; il est relu quand le même dossier est choisi dans l'autre version ou après
- * une réinstallation.
+ * Changer de version oblige à désinstaller quand la signature diffère (F-Droid signe avec sa
+ * propre clé), ce qui efface les données internes. De même, jusqu'à la 0.14.0, l'application
+ * avait un autre identifiant et ses données ne sont pas partagées. Ce fichier, lui, reste dans
+ * le dossier ; il est relu quand le même dossier est choisi dans la nouvelle installation.
  */
 object SettingsBackup {
     private const val TAG = "SettingsBackup"

@@ -38,7 +38,7 @@ object UpdateVersion {
 
     /**
      * Choisit le premier fichier .apk parmi les noms d'assets d'une release, en écartant
-     * celui des boutiques (« Endoscope-store-X.Y.Z.apk »), qui est une autre application.
+     * celui des boutiques (« Endoscope-store-X.Y.Z.apk »), qui n'a pas la mise à jour intégrée.
      */
     fun pickApk(assetNames: List<String>): String? =
         assetNames.firstOrNull {
