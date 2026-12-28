@@ -1,5 +1,14 @@
 # Versions
 
+## 0.15.0
+
+- **À installer à la main.** L’identifiant de l’application devient `io.github.alfly_alyx.endoscope` : Android la considère comme une nouvelle application. Les versions 0.13.0 et 0.14.0 proposent cette mise à jour, mais ne peuvent pas l’installer.
+- Pour garder les réglages et les commentaires de la galerie : ouvrir d’abord la 0.14.0 avec un dossier d’enregistrement choisi, puis la quitter. Installer ensuite la 0.15.0 et choisir le même dossier, avant de désinstaller l’ancienne application.
+- Deux fichiers : `Endoscope-0.15.0.apk`, avec la mise à jour intégrée depuis GitHub, et `Endoscope-store-0.15.0.apk`, sans mise à jour intégrée ni accès à Internet, prévu pour les boutiques d’applications. Un seul des deux peut être installé.
+- Nouvelle clé de signature, utilisée pour toutes les versions suivantes.
+- Bibliothèques natives compilées depuis leurs sources et compatibles avec les téléphones à pages mémoire de 16 Ko.
+- À savoir : l’aperçu, les photos et les vidéos n’ont pas encore été essayés avec un endoscope branché dans cette version ; la compilation et les tests automatiques ont réussi.
+
 ## 0.14.0
 
 - Interface en anglais, en plus du français, selon la langue du téléphone.

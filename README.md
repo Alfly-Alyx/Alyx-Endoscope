@@ -1,6 +1,6 @@
 # Endoscope
 
-Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.14.0** provides a focused portrait interface for inspection work.
+Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.15.0** provides a focused portrait interface for inspection work.
 
 ## Features
 
