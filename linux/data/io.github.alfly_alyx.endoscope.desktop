@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Endoscope
+Comment=View, photograph and film with a USB endoscope
+Comment[fr]=Voir, photographier et filmer avec un endoscope USB
+Exec=alyx-endoscope
+Icon=io.github.alfly_alyx.endoscope
+Categories=AudioVideo;Video;
+Keywords=endoscope;camera;UVC;USB;
+X-Purism-FormFactor=Workstation;Mobile;

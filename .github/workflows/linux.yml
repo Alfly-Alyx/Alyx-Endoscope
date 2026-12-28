@@ -1,0 +1,106 @@
+name: Linux packages
+
+on:
+  push:
+    paths:
+      - 'linux/**'
+      - '.github/workflows/linux.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Un .deb construit sur Debian 12 (PureOS Crimson) sert aussi à Debian 13 (PureOS Dawn, Mobian).
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+        distro: [debian, fedora, opensuse]
+        include:
+          - distro: debian
+            image: debian:bookworm
+            setup: >-
+              apt-get update && apt-get install -y --no-install-recommends
+              ca-certificates g++ cmake ninja-build pkg-config dpkg-dev file
+              qt6-base-dev qt6-declarative-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
+              libgl-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+              gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+          - distro: fedora
+            image: fedora:latest
+            setup: >-
+              dnf install -y gcc-c++ cmake ninja-build pkgconf-pkg-config rpm-build tar gzip
+              qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qttools-devel qt6-qtwayland
+              gstreamer1-devel gstreamer1-plugins-base-devel gstreamer1-plugins-good
+          - distro: opensuse
+            image: opensuse/tumbleweed
+            setup: >-
+              zypper --non-interactive install --no-recommends
+              gcc-c++ cmake ninja pkgconf-pkg-config rpm-build tar gzip
+              qt6-base-devel qt6-declarative-devel qt6-quickcontrols2-devel qt6-tools-devel qt6-linguist-devel qt6-wayland
+              qt6-declarative-imports gstreamer-devel gstreamer-plugins-base-devel
+              gstreamer-plugins-base gstreamer-plugins-good
+    name: build ${{ matrix.distro }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 30
+    steps:
+      - name: Install build dependencies
+        run: ${{ matrix.setup }}
+      - uses: actions/checkout@v4
+      - name: Build
+        run: cmake -S linux -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Package
+        run: cd build && cpack
+      - uses: actions/upload-artifact@v4
+        with:
+          name: endoscope-${{ matrix.distro }}-${{ matrix.arch }}
+          path: |
+            build/*.deb
+            build/*.rpm
+          if-no-files-found: error
+          retention-days: 30
+
+  # Installation dans un système neuf : révèle toute dépendance oubliée.
+  install:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+        target: [debian-12, debian-13, fedora, opensuse]
+        include:
+          - target: debian-12
+            distro: debian
+            image: debian:bookworm
+            install: apt-get update && apt-get install -y --no-install-recommends weston xvfb ./*.deb
+          - target: debian-13
+            distro: debian
+            image: debian:trixie
+            install: apt-get update && apt-get install -y --no-install-recommends weston xvfb ./*.deb
+          - target: fedora
+            distro: fedora
+            image: fedora:latest
+            install: dnf install -y --setopt=install_weak_deps=False weston xorg-x11-server-Xvfb ./*.rpm
+          - target: opensuse
+            distro: opensuse
+            image: opensuse/tumbleweed
+            install: zypper --non-interactive install --no-recommends --allow-unsigned-rpm weston xorg-x11-server-Xvfb ./*.rpm
+    name: install ${{ matrix.target }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    container: ${{ matrix.image }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: endoscope-${{ matrix.distro }}-${{ matrix.arch }}
+      - name: Install the package
+        run: ${{ matrix.install }}
+      - uses: actions/checkout@v4
+        with:
+          path: source
+      - name: Run with a simulated camera
+        run: sh source/linux/tests/check-package.sh

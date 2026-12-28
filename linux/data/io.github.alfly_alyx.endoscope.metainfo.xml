@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.alfly_alyx.endoscope</id>
+  <name>Endoscope</name>
+  <summary>Photo and video capture for USB endoscopes</summary>
+  <summary xml:lang="fr">Photos et vidéos avec un endoscope USB</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0</project_license>
+  <developer id="io.github.alfly_alyx">
+    <name>Alfly-Alyx</name>
+  </developer>
+  <description>
+    <p>Live preview, photos and videos from a USB endoscope or any other UVC camera.</p>
+    <p xml:lang="fr">Aperçu en direct, photos et vidéos depuis un endoscope USB ou une autre caméra UVC.</p>
+  </description>
+  <launchable type="desktop-id">io.github.alfly_alyx.endoscope.desktop</launchable>
+  <url type="homepage">https://github.com/Alfly-Alyx/Alyx-Endoscope</url>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>touch</control>
+    <control>pointing</control>
+  </supports>
+  <releases>
+    <release version="0.1.0" date="2026-12-28" type="development"/>
+  </releases>
+</component>
