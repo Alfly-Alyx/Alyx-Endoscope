@@ -1,8 +1,8 @@
 # Politique de confidentialité / Privacy policy
 
-Application : **Endoscope** (`com.alyx.endoscope`), version Google Play. Dernière mise à jour : 27 décembre 2026.
+Application : **Endoscope** (`io.github.alfly_alyx.endoscope`), version Google Play, F-Droid et Orion Store. Dernière mise à jour : 28 décembre 2026.
 
-_App: **Endoscope** (`com.alyx.endoscope`), Google Play version. Last updated: December 27, 2026._
+_App: **Endoscope** (`io.github.alfly_alyx.endoscope`), Google Play, F-Droid and Orion Store version. Last updated: December 28, 2026._
 
 ## Français
 

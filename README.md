@@ -1,6 +1,6 @@
 # Endoscope
 
-Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.14.0** provides a focused portrait interface for inspection work while keeping the existing application ID, `com.alyx.endoscope`, so installed versions can be upgraded without losing user settings.
+Endoscope is an Android application for USB endoscopes and other UVC-compatible cameras. Version **0.15.0** provides a focused portrait interface for inspection work.
 
 ## Features
 
@@ -55,7 +55,7 @@ Run the unit tests:
 
 The native libraries are compiled from source by Gradle with the NDK version set in `build.gradle` (`versionNdk`) and CMake 3.22.1. If they are missing, Gradle downloads them when the Android SDK licenses are accepted. NDK r28 or later is required: it aligns libraries on 16 KB memory pages, which `.github/scripts/check-16kb.sh` checks on every CI build.
 
-A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, a debug build, and the Google Play bundle build on every push to `main` and on every pull request.
+A GitHub Actions workflow (`.github/workflows/android.yml`) runs `clean`, the unit tests, a debug build, and the store bundle and APK builds on every push to `main` and on every pull request.
 
 ## Automatic updates
 
@@ -67,34 +67,35 @@ To publish an update:
 2. Push a matching tag, without or with a `v` prefix: `git tag X.Y.Z && git push origin X.Y.Z`.
 3. The `Release` workflow builds the release APK, signs it and publishes it as a GitHub Release.
 
-Android only accepts an update signed with the same key as the installed app. The workflow therefore restores the debug keystore that signed the existing installs from the `DEBUG_KEYSTORE_BASE64` repository secret (base64 of `~/.android/debug.keystore`). It points `signingConfigs.debug` to it through the `ENDOSCOPE_DEBUG_KEYSTORE` environment variable, and fails if the APK certificate SHA-256 differs from `12:85:1E:A0:…:15:CB:9E`. Without that secret, the tagged release fails instead of publishing an APK that could not update existing installs.
+Android only accepts an update signed with the same key as the installed app. The workflow restores the app key from the repository secrets `APP_KEYSTORE_BASE64`, `APP_KEYSTORE_PASSWORD`, `APP_KEY_ALIAS` and `APP_KEY_PASSWORD`, and checks the certificate of both APKs. Without these secrets, a tagged release fails instead of publishing an APK that could not update existing installs.
 
-## Google Play variant
+Up to version 0.14.0, the application ID was `com.alyx.endoscope`. Android treats the new ID as a different app, so those versions cannot update to it: install the new version manually, choose the same save folder to restore settings and gallery comments, then uninstall the old one.
 
-The app has two build variants with the same application ID:
+## Store variant
 
-| | `github` | `play` |
+The app has two build variants with the same application ID, `io.github.alfly_alyx.endoscope`. The `store` variant is a single app for Google Play, F-Droid and Orion Store.
+
+| | `github` | `store` |
 |---|---|---|
-| Output | APK, GitHub Releases | App Bundle (`.aab`), Google Play |
-| Updates | From GitHub Releases | From the Play Store only |
+| Output | APK, GitHub Releases | App Bundle for Google Play, APK for Orion Store; F-Droid builds from source |
+| Updates | From GitHub Releases, in the app | From the store only |
 | Internet and app-install permissions | Yes | No |
-| Signature | Debug keystore | Upload key, then Play App Signing |
 
-Build the bundle, written to `app/build/outputs/bundle/playRelease/`:
+Build the bundle and the APK, written to `app/build/outputs/bundle/storeRelease/` and `app/build/outputs/apk/store/release/`:
 
 ```powershell
-.\gradlew.bat :app:bundlePlayRelease
+.\gradlew.bat :app:bundleStoreRelease :app:assembleStoreRelease
 ```
 
-Google Play does not accept the debug keystore. The bundle is signed when these environment variables are set, and left unsigned otherwise: `ENDOSCOPE_PLAY_KEYSTORE` (path), `ENDOSCOPE_PLAY_STORE_PASSWORD`, `ENDOSCOPE_PLAY_KEY_ALIAS`, `ENDOSCOPE_PLAY_KEY_PASSWORD`.
+Release builds are signed with the key set in these environment variables: `ENDOSCOPE_KEYSTORE` (path), `ENDOSCOPE_KEYSTORE_PASSWORD`, `ENDOSCOPE_KEY_ALIAS`, `ENDOSCOPE_KEY_PASSWORD`. Use the app key for APKs and the upload key for the Google Play bundle. Without them, `store` is left unsigned and `github` uses the local debug key.
 
-The two variants are signed with different keys, so Android cannot replace one with the other: uninstall the first one before installing the second.
+Each GitHub Release holds both APKs. For Orion Store, set the release asset keyword to `store` so that it picks `Endoscope-store-X.Y.Z.apk`.
 
-Settings survive this: the app keeps a copy of the settings and gallery comments in the chosen save folder (`Endoscope_settings.json`). After reinstalling, choose the same folder to restore them. The copy is written when the app goes to the background, so the version being removed must include this feature, must have been opened once, and must have a save folder selected.
+Only one variant can be installed at a time. One can replace the other when both are signed with the app key, which for Google Play requires giving that key to Play App Signing. F-Droid signs with its own key by default: switching to or from its version requires uninstalling first. Settings survive this: the app keeps a copy of the settings and gallery comments in the chosen save folder (`Endoscope_settings.json`) and restores it when the same folder is chosen after reinstalling.
 
 Every bundle sent to Google Play needs a higher `versionCode`.
 
-The store listing texts and images are in `fastlane/metadata/android/`. The privacy policy is in [PRIVACY.md](PRIVACY.md) and is also shown in the app (gallery menu) in the `play` variant.
+The store listing texts and images are in `fastlane/metadata/android/`. The privacy policy is in [PRIVACY.md](PRIVACY.md) and is also shown in the app (gallery menu) in the `store` variant.
 
 ## Project origin
 

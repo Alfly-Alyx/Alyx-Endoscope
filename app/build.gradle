@@ -7,7 +7,7 @@ android {
     namespace = "aa.endoscope"
     compileSdkVersion rootProject.ext.versionCompiler
     defaultConfig {
-        applicationId "com.alyx.endoscope"
+        applicationId "io.github.alfly_alyx.endoscope"
         minSdkVersion rootProject.ext.minSdkVersion  // Utilisation de la variable
         targetSdkVersion rootProject.ext.versionTarget  // Utilisation de la variable
         compileSdkVersion rootProject.ext.versionCompiler  // Utilisation de la variable
@@ -21,46 +21,34 @@ android {
         }
     }
     signingConfigs {
-        debug {
-            // En CI (workflow Release), la clé de debug historique est restaurée depuis un
-            // secret et désignée explicitement : on ne dépend pas de l'emplacement par
-            // défaut (~/.android/debug.keystore) que le runner peut ignorer ou recréer.
-            def ciKeystore = System.getenv("ENDOSCOPE_DEBUG_KEYSTORE")
-            if (ciKeystore) {
-                storeFile file(ciKeystore)
-                storePassword "android"
-                keyAlias "androiddebugkey"
-                keyPassword "android"
-            }
-        }
-        // Clé d'importation Google Play, désignée par des variables d'environnement
-        // (jamais dans le dépôt). Google Play refuse la clé de debug.
-        if (System.getenv("ENDOSCOPE_PLAY_KEYSTORE")) {
-            playUpload {
-                storeFile file(System.getenv("ENDOSCOPE_PLAY_KEYSTORE"))
-                storePassword System.getenv("ENDOSCOPE_PLAY_STORE_PASSWORD")
-                keyAlias System.getenv("ENDOSCOPE_PLAY_KEY_ALIAS")
-                keyPassword System.getenv("ENDOSCOPE_PLAY_KEY_PASSWORD")
+        // Clé désignée par des variables d'environnement (jamais dans le dépôt) : clé de
+        // l'application pour les APK, clé d'importation pour le bundle Google Play.
+        if (System.getenv("ENDOSCOPE_KEYSTORE")) {
+            appKey {
+                storeFile file(System.getenv("ENDOSCOPE_KEYSTORE"))
+                storePassword System.getenv("ENDOSCOPE_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ENDOSCOPE_KEY_ALIAS")
+                keyPassword System.getenv("ENDOSCOPE_KEY_PASSWORD")
             }
         }
     }
-    flavorDimensions = ["store"]
+    flavorDimensions = ["distribution"]
     productFlavors {
         // APK publié sur GitHub, avec mise à jour automatique depuis les releases.
         github {
-            dimension "store"
+            dimension "distribution"
             isDefault true
-            // Distribuable hors Play Store avec la clé locale de développement.
-            signingConfig signingConfigs.debug
+            // Sans la clé de l'application, signature locale de développement.
+            signingConfig signingConfigs.findByName("appKey") ?: signingConfigs.debug
             // Dépôt GitHub dont les releases servent à la mise à jour automatique.
             buildConfigField "String", "UPDATE_REPO", '"Alfly-Alyx/Alyx-Endoscope"'
         }
-        // App Bundle pour Google Play : ni mise à jour hors Play, ni accès à Internet.
-        // Sans clé d'importation, le bundle est produit non signé.
-        play {
-            dimension "store"
-            if (signingConfigs.findByName("playUpload")) {
-                signingConfig signingConfigs.playUpload
+        // Version unique pour Google Play, F-Droid et Orion Store : ni mise à jour intégrée,
+        // ni accès à Internet. Sans clé, l'APK et le bundle sont produits non signés.
+        store {
+            dimension "distribution"
+            if (signingConfigs.findByName("appKey")) {
+                signingConfig signingConfigs.appKey
             }
         }
     }
@@ -78,6 +66,11 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+    }
+
+    dependenciesInfo {
+        // Bloc chiffré, lisible par Google seulement : F-Droid le refuse dans un APK.
+        includeInApk = false
     }
 
     compileOptions {

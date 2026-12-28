@@ -30,7 +30,7 @@ jobs:
         run: env -u ANDROID_NDK_HOME -u NDK_HOME ./gradlew clean --no-daemon --stacktrace
 
       - name: Unit tests
-        run: ./gradlew :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest --stacktrace
+        run: ./gradlew :app:testGithubDebugUnitTest :app:testStoreDebugUnitTest --stacktrace
 
       - name: Build debug APK
         run: ./gradlew :app:assembleGithubDebug -PapkEssai --stacktrace
@@ -53,29 +53,32 @@ jobs:
           path: app/build/outputs/apk/github/debug/*.apk
           retention-days: 14
 
-      # Variante Google Play : bundle non signé, à signer avec la clé d'importation.
-      - name: Build Google Play bundle
-        run: ./gradlew :app:bundlePlayRelease --stacktrace
+      # Variante boutiques, non signée : bundle pour Google Play, APK pour F-Droid et Orion.
+      - name: Build store bundle and APK
+        run: ./gradlew :app:bundleStoreRelease :app:assembleStoreRelease --stacktrace
 
       # Google Play interdit la mise à jour hors du Play Store, et la fiche déclare
       # qu'aucune donnée n'est collectée : ces autorisations ne doivent pas revenir.
-      - name: Check Google Play permissions
+      - name: Check store application ID and permissions
         run: |
-          MANIFEST=$(find app/build/intermediates/merged_manifest/playRelease -name AndroidManifest.xml | head -n1)
+          MANIFEST=$(find app/build/intermediates/merged_manifest/storeRelease -name AndroidManifest.xml | head -n1)
           test -n "$MANIFEST" || { echo "::error::Manifeste fusionné introuvable."; exit 1; }
           grep -oE 'uses-permission android:name="[^"]*"|(minSdk|targetSdk)Version="[0-9]*"|versionCode="[0-9]*"' "$MANIFEST" || true
           grep -A1 'uses-permission' "$MANIFEST"
+          grep -q 'package="io.github.alfly_alyx.endoscope"' "$MANIFEST" || { echo "::error::Identifiant inattendu dans la variante boutiques."; exit 1; }
           if grep -E 'permission\.(INTERNET|REQUEST_INSTALL_PACKAGES)' "$MANIFEST"; then
-            echo "::error::Autorisation interdite dans la variante Google Play."
+            echo "::error::Autorisation interdite dans la variante boutiques."
             exit 1
           fi
 
-      - name: Check 16 KB page alignment (Google Play bundle)
-        run: bash .github/scripts/check-16kb.sh app/build/outputs/bundle/playRelease/*.aab
+      - name: Check 16 KB page alignment (store bundle and APK)
+        run: bash .github/scripts/check-16kb.sh app/build/outputs/bundle/storeRelease/*.aab app/build/outputs/apk/store/release/*.apk
 
-      - name: Upload Google Play bundle
+      - name: Upload store bundle and APK
         uses: actions/upload-artifact@v4
         with:
-          name: endoscope-play-bundle-unsigned
-          path: app/build/outputs/bundle/playRelease/*.aab
+          name: endoscope-store-unsigned
+          path: |
+            app/build/outputs/bundle/storeRelease/*.aab
+            app/build/outputs/apk/store/release/*.apk
           retention-days: 14

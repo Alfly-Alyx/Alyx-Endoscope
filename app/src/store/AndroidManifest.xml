@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Variante Google Play : retire ces autorisations même si une dépendance les déclare. -->
+<!-- Variante boutiques : retire ces autorisations même si une dépendance les déclare. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 

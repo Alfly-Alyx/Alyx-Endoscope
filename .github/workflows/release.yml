@@ -3,9 +3,12 @@ name: Release
 # Publication : pousser un tag « X.Y.Z » (ou « vX.Y.Z ») identique à versionNameString
 # (build.gradle), comme les tags existants 0.9 et 0.12.0 :
 #   git tag 0.13.0 && git push origin 0.13.0
-# Le workflow compile l'APK release, le signe avec la clé de debug d'Alyx (secret
-# DEBUG_KEYSTORE_BASE64) et le publie en GitHub Release. L'application installée
+# Le workflow compile les APK release, les signe avec la clé de l'application (secrets
+# APP_*) et les publie en GitHub Release. L'application installée
 # détecte cette release au démarrage et propose la mise à jour.
+#
+# La release contient deux APK : Endoscope-X.Y.Z.apk, avec la mise à jour intégrée, et
+# Endoscope-store-X.Y.Z.apk, sans elle, pour Orion Store.
 #
 # Sur une pull request qui modifie ce fichier, le workflow compile seulement l'APK
 # release (sans le publier) pour vérifier que la chaîne fonctionne.
@@ -50,50 +53,53 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
       # La signature doit être la même d'une version à l'autre, sinon Android refuse
-      # la mise à jour. On réutilise donc la clé de debug qui a signé les APK déjà
-      # installés, stockée en secret (jamais dans le dépôt, qui est public).
-      - name: Restore debug keystore
+      # la mise à jour. La clé est stockée en secret (jamais dans le dépôt, qui est public).
+      - name: Restore signing keystore
         env:
-          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          APP_KEYSTORE_BASE64: ${{ secrets.APP_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
-            KS="$RUNNER_TEMP/endoscope-debug.keystore"
-            printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$KS"
-            # Utilisé par signingConfigs.debug dans app/build.gradle.
-            echo "ENDOSCOPE_DEBUG_KEYSTORE=$KS" >> "$GITHUB_ENV"
-            echo "Keystore restaurée depuis le secret :"
-            keytool -list -v -keystore "$KS" -storepass android -alias androiddebugkey | grep -E "SHA256|Owner"
+          if [ -n "$APP_KEYSTORE_BASE64" ]; then
+            KS="$RUNNER_TEMP/endoscope-app.keystore"
+            printf '%s' "$APP_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$KS"
+            # Utilisé par signingConfigs.appKey dans app/build.gradle.
+            echo "ENDOSCOPE_KEYSTORE=$KS" >> "$GITHUB_ENV"
           elif [ "$IS_TAG" = "true" ]; then
-            echo "::error::Secret DEBUG_KEYSTORE_BASE64 absent. Sans lui, l'APK serait signé avec une clé aléatoire et ne pourrait pas mettre à jour les installations existantes."
+            echo "::error::Secret APP_KEYSTORE_BASE64 absent : l'APK ne pourrait pas mettre à jour les installations existantes."
             exit 1
           else
-            echo "::warning::Secret DEBUG_KEYSTORE_BASE64 absent : compilation de test avec une clé temporaire."
+            echo "::warning::Secret APP_KEYSTORE_BASE64 absent : compilation de test, sans la clé de l'application."
           fi
 
       - name: Unit tests
-        run: ./gradlew :app:testGithubDebugUnitTest --stacktrace
+        run: ./gradlew :app:testGithubDebugUnitTest :app:testStoreDebugUnitTest --stacktrace
 
-      - name: Build release APK
-        run: ./gradlew :app:assembleGithubRelease --stacktrace
+      - name: Build release APKs (GitHub and stores)
+        env:
+          ENDOSCOPE_KEYSTORE_PASSWORD: ${{ secrets.APP_KEYSTORE_PASSWORD }}
+          ENDOSCOPE_KEY_ALIAS: ${{ secrets.APP_KEY_ALIAS }}
+          ENDOSCOPE_KEY_PASSWORD: ${{ secrets.APP_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleGithubRelease :app:assembleStoreRelease --stacktrace
 
-      # Garde-fou : refuse de publier un APK qui ne serait pas signé par la clé
-      # des installations existantes (empreinte publique du certificat, pas un secret).
+      # Garde-fou : refuse de publier un APK qui ne serait pas signé par la clé de
+      # l'application (empreinte publique du certificat, pas un secret).
       - name: Check signing certificate
         run: |
-          APK=$(ls app/build/outputs/apk/github/release/*.apk | head -n1)
-          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)apksigner
-          "$APKSIGNER" verify --print-certs "$APK" | tee signer.txt | grep -E "SHA-256|DN"
-          ACTUAL=$(sed -n 's/.*certificate SHA-256 digest: //p' signer.txt | head -n1 | tr 'A-F' 'a-f')
-          if [ "$ACTUAL" = "$EXPECTED_CERT_SHA256" ]; then
-            echo "Signature conforme à la clé historique."
-          elif [ -n "$ENDOSCOPE_DEBUG_KEYSTORE" ] || [ "$IS_TAG" = "true" ]; then
-            echo "::error::APK signé avec $ACTUAL au lieu de $EXPECTED_CERT_SHA256."
-            exit 1
-          else
-            echo "::warning::Compilation de test sans le secret : signature différente de la clé historique."
+          if [ -z "$ENDOSCOPE_KEYSTORE" ]; then
+            echo "::warning::Compilation de test sans le secret : signature non contrôlée."
+            exit 0
           fi
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n1)apksigner
+          for APK in app/build/outputs/apk/github/release/*.apk app/build/outputs/apk/store/release/*.apk; do
+            "$APKSIGNER" verify --print-certs "$APK" > signer.txt
+            ACTUAL=$(sed -n 's/.*certificate SHA-256 digest: //p' signer.txt | head -n1 | tr 'A-F' 'a-f')
+            echo "$APK : $ACTUAL"
+            if [ "$ACTUAL" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "::error::$APK n'est pas signé avec la clé de l'application."
+              exit 1
+            fi
+          done
         env:
-          EXPECTED_CERT_SHA256: 12851ea0d45a88f3f995fab004bc7c5e3bd0dfcdf405e1837db396d83215cb9e
+          EXPECTED_CERT_SHA256: c73fd6b00af1400f8c880ec60e385890aaabce5dc079de98b4ddeb1c447ea7b9
 
       - name: Check 16 KB page alignment
         run: bash .github/scripts/check-16kb.sh
@@ -121,11 +127,14 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "Endoscope-$VERSION.apk" \
             --title "Endoscope $VERSION" \
             --notes-file release-notes.md
+          APK=$(ls app/build/outputs/apk/store/release/*.apk | head -n1)
+          cp "$APK" "Endoscope-store-$VERSION.apk"
+          gh release upload "$GITHUB_REF_NAME" "Endoscope-store-$VERSION.apk"
 
       - name: Upload release APK (test build)
         if: env.IS_TAG != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: endoscope-release-apk
-          path: app/build/outputs/apk/github/release/*.apk
+          path: app/build/outputs/apk/*/release/*.apk
           retention-days: 7

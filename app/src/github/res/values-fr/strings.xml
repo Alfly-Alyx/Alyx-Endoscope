@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mise à jour automatique depuis GitHub : absente de la variante Google Play. -->
+<!-- Mise à jour automatique depuis GitHub : absente de la variante boutiques. -->
 <resources>
     <string name="update_available_title">Version %1$s disponible</string>
     <string name="update_available_message">Version installée : %1$s\nNouvelle version : %2$s</string>
