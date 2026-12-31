@@ -7,8 +7,9 @@ export XDG_RUNTIME_DIR HOME
 chmod 700 "$XDG_RUNTIME_DIR"
 
 QT_QPA_PLATFORM=offscreen alyx-endoscope --demo --diagnostic
-find "$HOME" -name 'Endoscope_*' -size +10k | tee "$HOME/captures"
-test "$(wc -l < "$HOME/captures")" -eq 2
+for extension in jpg mkv; do
+    test "$(cat "$HOME"/Pictures/Endoscope/Endoscope_*."$extension" | wc -c)" -gt 10000
+done
 
 # Weston dans Xvfb plutôt que son mode sans écran : Qt 6.4 plante sous Wayland quand
 # la session n'a aucun périphérique de saisie, ce qui n'arrive pas sur un appareil réel.
