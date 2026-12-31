@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # Un .deb construit sur Debian 12 (PureOS Crimson) sert aussi à Debian 13 (PureOS Dawn, Mobian).
   build:
@@ -88,7 +92,7 @@ jobs:
           - target: opensuse
             distro: opensuse
             image: opensuse/tumbleweed
-            install: zypper --non-interactive install --no-recommends --allow-unsigned-rpm weston xorg-x11-server-Xvfb ./*.rpm
+            install: zypper --non-interactive install --no-recommends --allow-unsigned-rpm dejavu-fonts weston xorg-x11-server-Xvfb ./*.rpm
     name: install ${{ matrix.target }} ${{ matrix.arch }}
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     container: ${{ matrix.image }}
