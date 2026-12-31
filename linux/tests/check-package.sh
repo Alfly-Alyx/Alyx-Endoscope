@@ -4,6 +4,8 @@ set -eu
 XDG_RUNTIME_DIR=$(mktemp -d)
 HOME=$(mktemp -d)
 export XDG_RUNTIME_DIR HOME
+# Sans cela, le Qt d'openSUSE envoie ses messages au journal système.
+export QT_FORCE_STDERR_LOGGING=1
 chmod 700 "$XDG_RUNTIME_DIR"
 
 QT_QPA_PLATFORM=offscreen alyx-endoscope --demo --diagnostic
